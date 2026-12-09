@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <a className="skipLink" href="#main-content">Skip to content</a>
         <SiteHeader categories={categories} />
-        {children}
+        <main id="main-content" tabIndex={-1}>{children}</main>
         <SiteFooter categories={categories} />
       </body>
     </html>

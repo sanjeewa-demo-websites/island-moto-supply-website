@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { displayVariant, formatPrice, isDiscounted, sellingPrice, variantLabel } from "@/lib/catalogue/pricing";
 import type { Product } from "@/lib/catalogue/types";
 import styles from "./product-dialog.module.css";
@@ -12,14 +12,27 @@ export function ProductDialog({ product, initialSku, onClose }: { product: Produ
   const variant = product.variants.find((option) => option.sku === sku) ?? displayVariant(product);
   const photo = variant.image ?? product.images[0];
 
+  const dismissOnHistory = useEffectEvent(() => {
+    dialogRef.current?.close();
+    onClose();
+  });
+
   useEffect(() => {
-    if (dialogRef.current && !dialogRef.current.open) {
-      dialogRef.current.showModal();
-    }
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+
+    // Close before the router hides a cached route on browser Back/Forward.
+    const handleHistory = () => dismissOnHistory();
+    window.addEventListener("popstate", handleHistory, true);
+    return () => {
+      window.removeEventListener("popstate", handleHistory, true);
+      if (dialog.open) dialog.close();
+    };
   }, []);
 
   return (
-    <dialog ref={dialogRef} className={styles.dialog} onClose={onClose} aria-labelledby="quick-view-title">
+    <dialog ref={dialogRef} className={styles.dialog} onClose={(event) => { if (!event.currentTarget.open) onClose(); }} aria-labelledby="quick-view-title">
       <div className={styles.closeBar}>
         <button className={styles.close} type="button" onClick={() => dialogRef.current?.close()} aria-label="Close product details">×</button>
       </div>

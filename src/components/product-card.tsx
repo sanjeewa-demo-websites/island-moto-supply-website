@@ -8,9 +8,10 @@ interface ProductCardProps {
   categoryName: string;
   onSelect: (product: Product, sku: string) => void;
   offersOnly?: boolean;
+  imageSizes?: string;
 }
 
-export function ProductCard({ product, categoryName, onSelect, offersOnly = false }: ProductCardProps) {
+export function ProductCard({ product, categoryName, onSelect, offersOnly = false, imageSizes = "(max-width: 1050px) 46vw, (max-width: 1400px) 23vw, 317px" }: ProductCardProps) {
   const variant = displayVariant(product, offersOnly);
   const available = isInStock(product);
   const discounted = isDiscounted(variant);
@@ -24,7 +25,7 @@ export function ProductCard({ product, categoryName, onSelect, offersOnly = fals
       <button className={styles.productButton} onClick={() => onSelect(product, variant.sku)} type="button" aria-haspopup="dialog">
         <span className="srOnly">View details for </span>
         <span className={styles.imageFrame}>
-          {photo && <Image src={photo.src} alt="" fill sizes="(max-width: 1050px) 46vw, (max-width: 1400px) 23vw, 317px" />}
+          {photo && <Image src={photo.src} alt="" fill sizes={imageSizes} />}
           {discounted && <span className={styles.discount}>Save {savings}%</span>}
         </span>
         <span className={styles.content}>

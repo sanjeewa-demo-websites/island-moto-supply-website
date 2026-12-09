@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { shopHref } from "@/lib/catalogue/shop-filters";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { canBeOrderedOnSale } from "@/lib/catalogue/pricing";
 import type { Category, Product } from "@/lib/catalogue/types";
@@ -62,7 +64,7 @@ export function HomeCatalogue({ categories, products }: HomeCatalogueProps) {
         <div className={styles.categoryGrid}>
           {categories.map((item) => (
             <article className={styles.categoryCard} key={item.slug}>
-              <a href={`#shop-${item.slug}`} aria-current={selectedCategory === item.slug ? "location" : undefined}>
+              <Link href={shopHref({ category: item.slug })}>
                 <span className={styles.categoryPhoto}>
                   <Image src={item.image.src} alt="" fill sizes="(max-width: 1050px) 46vw, (max-width: 1400px) 23vw, 317px" />
                 </span>
@@ -70,7 +72,7 @@ export function HomeCatalogue({ categories, products }: HomeCatalogueProps) {
                   <span className={styles.categoryTitle}>{item.name}<span aria-hidden="true">→</span></span>
                   <span className={styles.categoryDescription}>{item.description}</span>
                 </span>
-              </a>
+              </Link>
             </article>
           ))}
         </div>
@@ -87,7 +89,7 @@ export function HomeCatalogue({ categories, products }: HomeCatalogueProps) {
           {selectedCategory || showAll ? (
             <a className={styles.sectionAction} href="#featured-products">Back to featured <span aria-hidden="true">→</span></a>
           ) : (
-            <a className={styles.sectionAction} href="#all-products">View all products <span aria-hidden="true">→</span></a>
+            <Link className={styles.sectionAction} href="/shop">View all products <span aria-hidden="true">→</span></Link>
           )}
         </div>
         {visibleProducts.length > 0 ? (

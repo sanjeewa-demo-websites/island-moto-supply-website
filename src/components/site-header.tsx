@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { shopHref } from "@/lib/catalogue/shop-filters";
 import { useEffect, useRef, useState } from "react";
 import type { Category } from "@/lib/catalogue/types";
 import { Brand } from "./brand";
@@ -10,6 +13,7 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({ categories }: SiteHeaderProps) {
+  const router = useRouter();
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const [query, setQuery] = useState("");
   const searchToggle = useRef<HTMLButtonElement>(null);
@@ -60,25 +64,25 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
         </div>
       </div>
       <div className={`container ${styles.navigation}`}>
-        <Brand />
+        <Brand onNavigate={() => closePanel()} />
         <nav className={styles.desktopNav} aria-label="Main navigation">
-          <a className={styles.shopLink} href="#all-products" onClick={() => closePanel()}>Shop all</a>
+          <Link className={styles.shopLink} href="/shop" onNavigate={() => closePanel()}>Shop all</Link>
           {categories.map((category) => (
-            <a key={category.slug} href={`#shop-${category.slug}`} onClick={() => closePanel()}>
+            <Link key={category.slug} href={shopHref({ category: category.slug })} onNavigate={() => closePanel()}>
               {category.navigationLabel}
-            </a>
+            </Link>
           ))}
-          <a href="#offers" onClick={() => closePanel()}>Offers</a>
-          <a href="#store-info" onClick={() => closePanel()}>Visit shop</a>
+          <Link href="/#offers" onNavigate={() => closePanel()}>Offers</Link>
+          <Link href="/#store-info" onNavigate={() => closePanel()}>Visit shop</Link>
         </nav>
         <div className={styles.actions}>
           <button
             type="button"
             className={styles.iconButton}
             ref={searchToggle}
-            aria-label="Search categories"
+            aria-label="Search products"
             aria-expanded={panel === "search"}
-            aria-controls="category-search"
+            aria-controls="site-search"
             onClick={() => togglePanel("search")}
           >
             <span className={styles.searchIcon} aria-hidden="true" />
@@ -98,36 +102,44 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
       </div>
       <div id="mobile-navigation" className={styles.mobilePanel} hidden={panel !== "menu"}>
         <nav className="container" aria-label="Mobile navigation">
-          <a href="#all-products" onClick={() => closePanel()}>Shop all <span aria-hidden="true">→</span></a>
+          <Link href="/shop" onNavigate={() => closePanel()}>Shop all <span aria-hidden="true">→</span></Link>
           {categories.map((category) => (
-            <a key={category.slug} href={`#shop-${category.slug}`} onClick={() => closePanel()}>
+            <Link key={category.slug} href={shopHref({ category: category.slug })} onNavigate={() => closePanel()}>
               {category.navigationLabel} <span aria-hidden="true">→</span>
-            </a>
+            </Link>
           ))}
-          <a href="#offers" onClick={() => closePanel()}>Offers <span aria-hidden="true">→</span></a>
-          <a href="#store-info" onClick={() => closePanel()}>Visit shop <span aria-hidden="true">→</span></a>
+          <Link href="/#offers" onNavigate={() => closePanel()}>Offers <span aria-hidden="true">→</span></Link>
+          <Link href="/#store-info" onNavigate={() => closePanel()}>Visit shop <span aria-hidden="true">→</span></Link>
         </nav>
       </div>
-      <div id="category-search" className={styles.searchPanel} hidden={panel !== "search"}>
+      <div id="site-search" className={styles.searchPanel} hidden={panel !== "search"}>
         <div className="container">
-          <label htmlFor="category-query">Search the product categories</label>
+          <label htmlFor="site-query">Search products</label>
           {panel === "search" && (
             <>
-              <input
-                id="category-query"
-                ref={searchInput}
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="e.g. helmets, gloves, phone mounts"
-              />
-              <div className={styles.searchResults} aria-live="polite">
-                {matches.length ? matches.map((category) => (
-                  <a key={category.slug} href={`#shop-${category.slug}`} onClick={() => closePanel()}>
+              <form className={styles.searchForm} role="search" aria-label="Site search" onSubmit={(event) => {
+                event.preventDefault();
+                router.push(shopHref({ q: query.trim() }));
+                closePanel();
+              }}>
+                <input
+                  id="site-query"
+                  ref={searchInput}
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search products…"
+                  maxLength={100}
+                />
+                <button className={styles.searchSubmit} type="submit">Search</button>
+              </form>
+              {matches.length > 0 && <div className={styles.searchResults} aria-label="Matching categories">
+                {matches.map((category) => (
+                  <Link key={category.slug} href={shopHref({ category: category.slug })} onNavigate={() => closePanel()}>
                     {category.name} <span aria-hidden="true">→</span>
-                  </a>
-                )) : <p>No matching categories. Try another search.</p>}
-              </div>
+                  </Link>
+                ))}
+              </div>}
               <button className={styles.closeSearch} type="button" onClick={() => closePanel(true)}>Close search</button>
             </>
           )}

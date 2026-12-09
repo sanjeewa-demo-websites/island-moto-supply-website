@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { shopHref } from "@/lib/catalogue/shop-filters";
 import { categories } from "@/lib/catalogue/categories";
 import { products } from "@/lib/catalogue/products";
 import { HomeCatalogue } from "@/components/home-catalogue";
@@ -7,7 +9,7 @@ import styles from "./page.module.css";
 
 export default function Home() {
   return (
-    <main id="main-content" tabIndex={-1}>
+    <>
       <section className={`container ${styles.hero}`} aria-labelledby="hero-title">
         <div className={styles.heroContent}>
           <p className={styles.heroCategory}>Motorcycle gear &amp; accessories</p>
@@ -20,7 +22,7 @@ export default function Home() {
             <a className={styles.primaryButton} href="#categories">
               Shop by category <span aria-hidden="true">→</span>
             </a>
-            <a className={styles.secondaryButton} href="#shop-bike-accessories">Explore accessories</a>
+            <Link className={styles.secondaryButton} href={shopHref({ category: "bike-accessories" })}>Explore accessories</Link>
           </div>
         </div>
         <div className={styles.heroPhoto}>
@@ -36,6 +38,6 @@ export default function Home() {
 
       <HomeCatalogue categories={categories} products={products} />
       <StoreSection />
-    </main>
+    </>
   );
 }

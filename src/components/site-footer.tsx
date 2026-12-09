@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { shopHref } from "@/lib/catalogue/shop-filters";
 import { Brand } from "./brand";
 import type { Category } from "@/lib/catalogue/types";
 import { store } from "@/lib/store";
@@ -16,16 +18,16 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
             <h2>Shop</h2>
             <ul>
               {categories.map((category) => (
-                <li key={category.slug}><a href={`#shop-${category.slug}`}>{category.name}</a></li>
+                <li key={category.slug}><Link href={shopHref({ category: category.slug })}>{category.name}</Link></li>
               ))}
             </ul>
           </div>
           <div>
             <h2>Explore</h2>
             <ul>
-              <li><a href="#featured-products">Featured products</a></li>
-              <li><a href="#offers">Current offers</a></li>
-              <li><a href="#store-info">Visit the shop</a></li>
+              <li><Link href="/#featured-products">Featured products</Link></li>
+              <li><Link href="/#offers">Current offers</Link></li>
+              <li><Link href="/#store-info">Visit the shop</Link></li>
             </ul>
           </div>
           <div>

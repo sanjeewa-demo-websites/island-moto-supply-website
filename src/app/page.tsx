@@ -37,7 +37,7 @@ export default async function Home() {
             alt="Motorcycle helmet, riding gloves and phone mount on a counter in a motorcycle accessories shop"
             fill
             preload
-            sizes="(max-width: 800px) 100vw, (max-width: 1200px) 54vw, 730px"
+            sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 800px) calc(100vw - 56px), (max-width: 1400px) 54vw, 750px"
           />
         </div>
       </section>

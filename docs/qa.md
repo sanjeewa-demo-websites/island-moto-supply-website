@@ -1,0 +1,66 @@
+# Demo storefront quality assurance and handoff
+
+## Run the checks
+
+From the repository root with a compatible Node.js version (the current build was tested on Node.js 24):
+
+```sh
+npm ci
+npm test
+npm run lint
+npm run build
+npm start
+```
+
+While the production server is running, open a second terminal and run:
+
+```sh
+npm run test:smoke -- http://localhost:3000
+```
+
+Use the actual URL if the demo is hosted elsewhere. This smoke check is deliberately for the default **non-indexable demo** using the local seed catalogue. It checks the HTTP responses and unique metadata of all published product and public page routes, non-indexed transaction pages, not-found routes, robots and sitemap rules, every catalog/store image and a representative optimized image. It uses the existing TypeScript compiler and Node.js built-ins, with no added runtime dependencies.
+
+## Browser audit
+
+The production build was exercised with Chromium automation and axe-core WCAG A/AA rules, including WCAG 2.1 and 2.2 AA tags. The responsive matrix uses these width × height pairs (CSS pixels):
+
+- Phones: 320×720, 360×800, 390×844, 430×932, 600×840, 667×375 (landscape).
+- Tablets and breakpoints: 768×1024, 820×1180, 900×900, 901×900, 1023×768, 1024×768, 1050×800, 1051×800, 1120×800, 1121×800, 1150×800.
+- Desktops: 1280×800, 1440×900, 1920×1080.
+
+The matrix covers all 16 public routes, the three transaction routes (empty/direct-access states), the two not-found states, and populated cart and checkout states: 460 page/viewport combinations. Automated accessibility and image-decode checks run at 320, 390, 820 and 1440 pixels for each state (92 scans). Additional regression tests exercise:
+
+- Homepage/category navigation, header search and mobile menu, skip link, catalogue filters, sort and deep-link/history behavior, invalid filters and empty results.
+- All eight product pages, related products, zoom, option changes and unavailable options.
+- Multi-variant cart, quantity limits, discounted totals, refresh and cross-tab storage synchronization, stale/tampered cart entries and blocked browser storage.
+- Invalid checkout input, delivery and pickup flows, district fees, confirmation and receipt state; no order or payment is sent.
+- Contact validation, demo submission/reset, FAQ and policy navigation, consistency of delivery fees.
+- Internal navigation, metadata, indexing behavior and expected error recovery.
+
+Automated WCAG checks are not a claim of formal accessibility conformance. Physical-device and cross-engine Safari/Firefox testing and hosted field performance measurements remain appropriate before a merchant launch.
+
+## Performance refinements
+
+Product images and store photographs are local WebP files, with responsive Next.js image delivery; DM Sans is served locally. The demo has no external asset requests in the sampled page loads. The final pass adjusted image size hints to avoid unnecessarily large downloads and reserves initial catalogue loading space to keep the footer out of view during hydration.
+
+Example controlled local Chromium measurements (fresh browser contexts, 390 CSS px wide, device pixel ratio 2; image network transfer in KiB, rounded):
+
+| Page | Before | After |
+| --- | ---: | ---: |
+| Home | 230 | 214 |
+| About | 147 | 94 |
+| Visit shop | 70 | 61 |
+
+One desktop catalogue baseline load recorded layout shift (CLS) of 0.0916; after the loading-space adjustment the comparable load recorded 0. The 12 sampled final loads (six routes, two viewport sizes) recorded no visible layout shift. These are local lab observations, not Lighthouse scores or a guarantee of performance on a deployed site.
+
+## Demo deployment checklist
+
+- Use a supported Next.js server runtime. Static export is not supported because checkout and contact use server actions. Test the exact hosting provider/adapter and Node.js version before publishing.
+- Run the production build and smoke check against the deployed demo. Recheck checkout and contact flows in the actual deployment.
+- Set `SITE_URL` to the real HTTPS deployment origin for absolute canonical and social URLs. Keep `SITE_INDEXABLE=false` for the fictional portfolio demo. Do not publish unverified business claims or enable indexing merely to make the demo accessible.
+- Keep the sample content and clear demo labels. The storefront does not collect or persist real orders or enquiries, decrement stock, charge cards, or contact a shop.
+- Review actual domain, store contact information, approved return/delivery policies, product data, photography, and privacy requirements before converting the demo into a real shop.
+- Connect the CMS, staff authentication, database, order persistence, inventory transactions, real payment and contact channels only when a merchant commissions those integrations. See [Payload integration](payload-integration.md).
+- Missing routes have recovery pages and noindex. A missing product may return HTTP 200 or 404 depending on whether the Cache Components shell has already streamed; this is covered by the smoke test and must be revisited with the chosen production data/cache architecture.
+
+This handoff validates a storefront **demo**, not a live retail system. No public deployment was performed as part of the audit.

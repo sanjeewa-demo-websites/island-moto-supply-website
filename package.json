@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc -p tsconfig.test.json && node --test tests/commerce.test.cjs"
+    "test": "tsc -p tsconfig.test.json && node --test tests/commerce.test.cjs",
+    "test:smoke": "tsc -p tsconfig.test.json && node tests/smoke.cjs"
   },
   "dependencies": {
     "next": "16.5.1",

@@ -7,7 +7,7 @@ export function StoreSection({ store }: { store: StoreDetails }) {
   return (
     <section id="store-info" tabIndex={-1} className={`container ${styles.section}`} aria-labelledby="store-title">
       <div className={styles.photo}>
-        <Image src={store.image.src} alt={store.image.alt} fill sizes="(max-width: 760px) 100vw, 50vw" />
+        <Image src={store.image.src} alt={store.image.alt} fill sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 760px) calc(100vw - 56px), (max-width: 1400px) 50vw, 693px" />
       </div>
       <div className={styles.content}>
         <h2 id="store-title">Visit the shop</h2>

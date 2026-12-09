@@ -4,7 +4,7 @@ A Next.js App Router demonstration storefront for Sri Lankan motorcycle shops. I
 
 ## Run locally
 
-Requires a Node.js version supported by the installed Next.js release. Use npm and the checked-in lockfile.
+Requires a Node.js version supported by the installed Next.js release (Node.js 24 was used for the final audit). Use npm and the checked-in lockfile.
 
 ```sh
 npm ci
@@ -19,6 +19,8 @@ npm run lint
 npm run build
 npm start
 ```
+
+With the default non-indexable demo running, use a second terminal to run `npm run test:smoke -- http://localhost:3000` for HTTP, asset and metadata checks. See the [final QA and deployment checklist](docs/qa.md).
 
 The app requires a Next.js server runtime for its server actions; it is not a static HTML export.
 
@@ -42,6 +44,6 @@ Copy `.env.example` to `.env.local` as needed. Leave `SITE_URL` blank for local 
 - `src/lib/catalogue`: seed data, projection, validation, filters and pricing.
 - `src/lib/store.ts`, `src/lib/store-policy.ts`: sample business settings.
 - `src/lib/cart`, `src/lib/checkout`: isolated shopping and order validation logic.
-- `tests`: automated tests of catalogue, settings, pricing, cart, demo checkout and SEO configuration.
+- `tests`: automated tests of catalogue, settings, pricing, cart, demo checkout and SEO configuration, plus a running-server smoke test.
 
 See [Payload CMS integration plan](docs/payload-integration.md) for the migration and launch checklist.

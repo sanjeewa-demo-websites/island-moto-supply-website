@@ -15,7 +15,7 @@ export default async function VisitShopPage() {
       <DemoNotice>This is a sample shop location and schedule. There is no physical Island Moto Supply store to visit or collect demo orders from.</DemoNotice>
       <div className={styles.split}>
         <div>
-          <div className={styles.photo}><Image src={store.image.src} alt={store.image.alt} fill sizes="(max-width: 760px) 100vw, 50vw" /></div>
+          <div className={styles.photo}><Image src={store.image.src} alt={store.image.alt} fill sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 760px) calc(100vw - 56px), (max-width: 1400px) 45vw, 626px" /></div>
           <p className={styles.caption}>Illustrative shop interior.</p>
         </div>
         <section className={styles.storeDetails} aria-labelledby="location">

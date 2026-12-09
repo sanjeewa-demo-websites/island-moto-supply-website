@@ -394,7 +394,10 @@
 }
 
 .loading {
+  /* Keep the footer out of the initial viewport while query-driven results hydrate. */
   min-height: 420px;
+  min-height: max(420px, calc(100vh - 180px));
+  min-height: max(420px, calc(100svh - 180px));
   padding: 24px 0;
   color: var(--muted);
 }

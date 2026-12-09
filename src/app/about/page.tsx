@@ -21,7 +21,7 @@ export default async function AboutPage() {
           <div className={styles.buttons}><Link className={styles.primary} href="/shop">Shop all gear <span aria-hidden="true">→</span></Link><Link className={styles.secondary} href="/visit-shop">Visit the shop</Link></div>
         </section>
         <div className={styles.photo}>
-          <Image src="/images/store-hero.webp" alt="Helmet, gloves and motorcycle phone mount on a shop counter" fill sizes="(max-width: 760px) 100vw, 50vw" />
+          <Image src="/images/store-hero.webp" alt="Helmet, gloves and motorcycle phone mount on a shop counter" fill sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 760px) calc(100vw - 56px), (max-width: 1400px) 45vw, 626px" />
         </div>
       </div>
       <section className={styles.block} aria-labelledby="approach">
@@ -36,7 +36,7 @@ export default async function AboutPage() {
         <h2 id="range" className={styles.sectionTitle}>Explore the range</h2>
         <div className={styles.categoryGrid}>
           {categories.map((category) => <Link key={category.slug} href={shopHref({ category: category.slug })} className={styles.category}>
-            <div className={styles.categoryPhoto}><Image src={category.image.src} alt="" fill sizes="(max-width: 900px) 50vw, 25vw" /></div>
+            <div className={styles.categoryPhoto}><Image src={category.image.src} alt="" fill sizes="(max-width: 900px) 46vw, (max-width: 1400px) 23vw, 318px" /></div>
             <span className={styles.categoryLabel}>{category.name}<span aria-hidden="true">→</span></span>
           </Link>)}
         </div>

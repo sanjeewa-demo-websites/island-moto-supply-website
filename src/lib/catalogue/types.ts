@@ -1,0 +1,38 @@
+export interface Category {
+  slug: string;
+  name: string;
+  navigationLabel: string;
+  description: string;
+  subcategories: string[];
+}
+
+export interface ProductImage {
+  src: string;
+  alt: string;
+}
+
+export interface ProductVariant {
+  sku: string;
+  size?: string;
+  colour?: string;
+  regularPriceLkr: number;
+  salePriceLkr?: number;
+  availability: "in-stock" | "out-of-stock";
+  image?: ProductImage;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  categorySlug: string;
+  subcategory?: string;
+  description: string;
+  images: ProductImage[];
+  variants: ProductVariant[];
+  specifications: { label: string; value: string }[];
+  compatibility?: string[];
+  featured: boolean;
+  status: "draft" | "published" | "archived";
+}

@@ -1,69 +1,50 @@
 import Image from "next/image";
+import { categories } from "@/lib/catalogue/categories";
 import styles from "./page.module.css";
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main id="main-content">
+      <section className={`container ${styles.hero}`} aria-labelledby="hero-title">
+        <div className={styles.heroContent}>
+          <p className={styles.heroCategory}>Motorcycle gear &amp; accessories</p>
+          <h1 id="hero-title">Gear for<br className={styles.heroBreak} /> every ride.</h1>
+          <p className={styles.intro}>
+            From the daily commute to the weekend ride, find helmets, riding gear
+            and accessories for you and your bike.
           </p>
+          <div className={styles.heroActions}>
+            <a className={styles.primaryButton} href="#categories">
+              Shop by category <span aria-hidden="true">→</span>
+            </a>
+            <a className={styles.secondaryButton} href="#bike-accessories">Explore accessories</a>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className={styles.heroPhoto}>
+          <Image
+            src="/images/store-hero.webp"
+            alt="Motorcycle helmet, riding gloves and phone mount on a counter in a motorcycle accessories shop"
+            fill
+            preload
+            sizes="(max-width: 800px) 100vw, (max-width: 1200px) 54vw, 730px"
+          />
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className={`container ${styles.categories}`} id="categories" aria-labelledby="category-title">
+        <div className={styles.sectionHeading}>
+          <h2 id="category-title">Shop by category</h2>
+          <p>Everything for you and your motorcycle.</p>
+        </div>
+        <div className={styles.categoryGrid}>
+          {categories.map((category) => (
+            <article className={styles.category} id={category.slug} key={category.slug}>
+              <h3>{category.name}</h3>
+              <p>{category.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }

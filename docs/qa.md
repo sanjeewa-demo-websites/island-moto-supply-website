@@ -37,6 +37,8 @@ The matrix covers all 16 public routes, the three transaction routes (empty/dire
 - Contact validation, demo submission/reset, FAQ and policy navigation, consistency of delivery fees.
 - Internal navigation, metadata, indexing behavior and expected error recovery.
 
+Also run `npm run dev` and navigate through Home → Explore accessories → Handlebar Phone Mount → cart → checkout → Home → search for “chain care” → Motorcycle Chain Care Kit, with reduced motion disabled. Confirm the product titles and purchase controls load, and check the browser console and dev server for the instant-shell URL-data diagnostic and missing smooth-scroll attribute warning. The product loading boundary must be outside the route-specific `params` read; keep Cache Components and partial prefetching enabled.
+
 Automated WCAG checks are not a claim of formal accessibility conformance. Physical-device and cross-engine Safari/Firefox testing and hosted field performance measurements remain appropriate before a merchant launch.
 
 ## Performance refinements

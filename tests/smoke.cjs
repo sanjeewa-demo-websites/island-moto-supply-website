@@ -36,6 +36,7 @@ async function main() {
   const publicRoutes = [...publicPagePaths, ...catalogue.products.map((product) => "/shop/" + product.slug)];
   for (const path of publicRoutes) {
     const html = await htmlPage(path);
+    assert.match(html, /<html\b[^>]*data-scroll-behavior="smooth"/, `${path}: missing smooth-scroll navigation setting`);
     const title = html.match(/<title>(.*?)<\/title>/s)?.[1];
     assert(title, `${path}: missing page title`);
     assert(!titles.has(title), `${path}: duplicate page title`);

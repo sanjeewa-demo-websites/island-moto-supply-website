@@ -27,7 +27,29 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   return publicPageMetadata(`/shop/${product.slug}`, product.name, product.description, product.images[0]);
 }
 
-export default async function ProductPage({ params }: ProductPageProps) {
+function ProductLoading() {
+  return (
+    <div className={`container ${styles.page}`}>
+      <p className={styles.loadingLabel} role="status">Loading product…</p>
+      <div className={styles.productGrid} aria-hidden="true">
+        <div className={styles.imageFrame} />
+        <div className={`${styles.summary} ${styles.loadingSummary}`}>
+          <span /><span /><span /><span />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ProductPage({ params }: ProductPageProps) {
+  return (
+    <Suspense fallback={<ProductLoading />}>
+      <ProductContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductContent({ params }: Pick<ProductPageProps, "params">) {
   const { slug } = await params;
   const [{ categories, products }, { store }] = await Promise.all([getCatalogue(), getStorefrontSettings()]);
   const product = findProduct(products, slug);

@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [{ categories, products }, { store }] = await Promise.all([getCatalogue(), getStorefrontSettings()]);
   return (
-    <html lang="en-LK" className={dmSans.variable}>
+    <html lang="en-LK" data-scroll-behavior="smooth" className={dmSans.variable}>
       <body>
         <a className="skipLink" href="#main-content">Skip to content</a>
         <CartProvider catalogue={products}>

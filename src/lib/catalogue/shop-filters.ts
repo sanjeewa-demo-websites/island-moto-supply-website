@@ -11,6 +11,7 @@ export const shopSortOptions = [
 
 type Sort = (typeof shopSortOptions)[number]["value"];
 type Stock = "" | "in-stock" | "out-of-stock";
+export type CatalogueMode = "shop" | "offers";
 
 export interface ShopFilters {
   q: string;
@@ -49,7 +50,7 @@ function readPrice(value: string | null): number | null {
 }
 
 /** Parse URLs defensively. Unknown filters fall back to safe defaults. */
-export function readShopFilters(params: Pick<URLSearchParams, "get">, categories: Category[]): ShopFilters {
+export function readShopFilters(params: Pick<URLSearchParams, "get">, categories: Category[], mode: CatalogueMode = "shop"): ShopFilters {
   const category = categories.find((item) => item.slug === params.get("category"));
   const subcategory = category?.subcategories.find((item) => subcategorySlug(item) === params.get("subcategory"));
   const stock = params.get("stock");
@@ -65,14 +66,14 @@ export function readShopFilters(params: Pick<URLSearchParams, "get">, categories
     subcategory: subcategory ? subcategorySlug(subcategory) : "",
     min: validRange ? min : null,
     max: validRange ? max : null,
-    stock: stock === "in-stock" || stock === "out-of-stock" ? stock : "",
-    offers: params.get("offers") === "1",
+    stock: mode === "shop" && (stock === "in-stock" || stock === "out-of-stock") ? stock : "",
+    offers: mode === "offers" || params.get("offers") === "1",
     sort: sort ?? "featured",
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
 }
 
-export function shopHref(filters: Partial<ShopFilters> = {}): string {
+export function shopHref(filters: Partial<ShopFilters> = {}, mode: CatalogueMode = "shop"): string {
   const params = new URLSearchParams();
   const { q, category, subcategory, min, max, stock, offers, sort, page } = { ...defaultShopFilters, ...filters };
   if (q.trim()) params.set("q", q.trim().slice(0, 100));
@@ -80,11 +81,11 @@ export function shopHref(filters: Partial<ShopFilters> = {}): string {
   if (category && subcategory) params.set("subcategory", subcategory);
   if (min !== null) params.set("min", String(min));
   if (max !== null) params.set("max", String(max));
-  if (stock) params.set("stock", stock);
-  if (offers) params.set("offers", "1");
+  if (mode === "shop" && stock) params.set("stock", stock);
+  if (mode === "shop" && offers) params.set("offers", "1");
   if (sort !== "featured") params.set("sort", sort);
   if (page > 1) params.set("page", String(page));
-  return params.size ? `/shop?${params}` : "/shop";
+  return params.size ? `/${mode}?${params}` : `/${mode}`;
 }
 
 function normalizeSearch(value: string): string {

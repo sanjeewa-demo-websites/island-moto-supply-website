@@ -3,11 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { shopHref } from "@/lib/catalogue/shop-filters";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { canBeOrderedOnSale } from "@/lib/catalogue/pricing";
 import type { Category, Product } from "@/lib/catalogue/types";
 import { ProductCard } from "./product-card";
-import { ProductDialog } from "./product-dialog";
 import styles from "./home-catalogue.module.css";
 
 interface HomeCatalogueProps {
@@ -34,7 +33,6 @@ export function HomeCatalogue({ categories, products }: HomeCatalogueProps) {
   const category = categories.find((item) => hash === `#shop-${item.slug}`);
   const selectedCategory = category?.slug;
   const showAll = hash === "#all-products";
-  const [selectedProduct, setSelectedProduct] = useState<{ product: Product; sku: string } | null>(null);
   const publishedProducts = products.filter((product) => product.status === "published" && product.variants.length > 0);
   const visibleProducts = selectedCategory
     ? publishedProducts.filter((product) => product.categorySlug === selectedCategory)
@@ -46,10 +44,6 @@ export function HomeCatalogue({ categories, products }: HomeCatalogueProps) {
       headingRef.current?.focus({ preventScroll: true });
     }
   }, [hash, selectedCategory, showAll]);
-
-  function openProduct(product: Product, sku: string) {
-    setSelectedProduct({ product, sku });
-  }
 
   function categoryName(product: Product): string {
     return categories.find((item) => item.slug === product.categorySlug)?.name ?? product.subcategory ?? "";
@@ -95,7 +89,7 @@ export function HomeCatalogue({ categories, products }: HomeCatalogueProps) {
         {visibleProducts.length > 0 ? (
           <div className={styles.productGrid}>
             {visibleProducts.map((product) => (
-              <ProductCard key={product.id} product={product} categoryName={categoryName(product)} onSelect={openProduct} />
+              <ProductCard key={product.id} product={product} categoryName={categoryName(product)} />
             ))}
           </div>
         ) : <p className={styles.empty}>There are no products in this category yet.</p>}
@@ -108,20 +102,18 @@ export function HomeCatalogue({ categories, products }: HomeCatalogueProps) {
               <h2 id="offers-title">Current offers</h2>
               <p className={styles.subtitle}>Save on selected riding gear and bike accessories.</p>
             </div>
+            <Link className={styles.sectionAction} href="/offers">View all offers <span aria-hidden="true">→</span></Link>
           </div>
           {offers.length > 0 ? (
             <div className={styles.productGrid}>
               {offers.map((product) => (
-                <ProductCard key={product.id} product={product} categoryName={categoryName(product)} onSelect={openProduct} offersOnly />
+                <ProductCard key={product.id} product={product} categoryName={categoryName(product)} offersOnly />
               ))}
             </div>
           ) : <p className={styles.empty}>Check back for new offers.</p>}
         </div>
       </section>
 
-      {selectedProduct && (
-        <ProductDialog key={selectedProduct.product.id} product={selectedProduct.product} initialSku={selectedProduct.sku} onClose={() => setSelectedProduct(null)} />
-      )}
     </>
   );
 }

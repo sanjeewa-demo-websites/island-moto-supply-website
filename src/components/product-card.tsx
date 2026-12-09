@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { productHref } from "@/lib/catalogue/product-details";
 import { displayVariant, displayVariants, formatPrice, isDiscounted, isInStock, sellingPrice } from "@/lib/catalogue/pricing";
 import type { Product } from "@/lib/catalogue/types";
 import styles from "./product-card.module.css";
@@ -6,12 +8,11 @@ import styles from "./product-card.module.css";
 interface ProductCardProps {
   product: Product;
   categoryName: string;
-  onSelect: (product: Product, sku: string) => void;
   offersOnly?: boolean;
   imageSizes?: string;
 }
 
-export function ProductCard({ product, categoryName, onSelect, offersOnly = false, imageSizes = "(max-width: 1050px) 46vw, (max-width: 1400px) 23vw, 317px" }: ProductCardProps) {
+export function ProductCard({ product, categoryName, offersOnly = false, imageSizes = "(max-width: 1050px) 46vw, (max-width: 1400px) 23vw, 317px" }: ProductCardProps) {
   const variant = displayVariant(product, offersOnly);
   const available = isInStock(product);
   const discounted = isDiscounted(variant);
@@ -22,7 +23,7 @@ export function ProductCard({ product, categoryName, onSelect, offersOnly = fals
 
   return (
     <article className={styles.card}>
-      <button className={styles.productButton} onClick={() => onSelect(product, variant.sku)} type="button" aria-haspopup="dialog">
+      <Link className={styles.productButton} href={productHref(product, variant.sku)}>
         <span className="srOnly">View details for </span>
         <span className={styles.imageFrame}>
           {photo && <Image src={photo.src} alt="" fill sizes={imageSizes} />}
@@ -42,7 +43,7 @@ export function ProductCard({ product, categoryName, onSelect, offersOnly = fals
             <span className={styles.arrow} aria-hidden="true">→</span>
           </span>
         </span>
-      </button>
+      </Link>
     </article>
   );
 }

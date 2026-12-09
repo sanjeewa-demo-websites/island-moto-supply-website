@@ -8,18 +8,18 @@ import {
   filterShopProducts, readShopFilters, shopHref,
   shopSortOptions, SHOP_PAGE_SIZE, subcategorySlug,
 } from "@/lib/catalogue/shop-filters";
-import type { ShopFilters } from "@/lib/catalogue/shop-filters";
+import type { CatalogueMode, ShopFilters } from "@/lib/catalogue/shop-filters";
 import type { Category, Product } from "@/lib/catalogue/types";
 import { ProductCard } from "./product-card";
-import { ProductDialog } from "./product-dialog";
 import styles from "@/app/shop/shop.module.css";
 
 interface ShopCatalogueProps {
   categories: Category[];
   products: Product[];
+  mode?: CatalogueMode;
 }
 
-function SearchForm({ initialQuery, onSearch }: { initialQuery: string; onSearch: (q: string) => void }) {
+function SearchForm({ id, initialQuery, onSearch }: { id: string; initialQuery: string; onSearch: (q: string) => void }) {
   const [query, setQuery] = useState(initialQuery);
 
   return (
@@ -27,8 +27,8 @@ function SearchForm({ initialQuery, onSearch }: { initialQuery: string; onSearch
       event.preventDefault();
       onSearch(query.trim());
     }}>
-      <label className="srOnly" htmlFor="shop-query">Search the catalogue</label>
-      <input id="shop-query" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+      <label className="srOnly" htmlFor={id}>Search the catalogue</label>
+      <input id={id} type="search" value={query} onChange={(event) => setQuery(event.target.value)}
         placeholder="Search products…" maxLength={100} />
       <button type="submit" className={styles.primaryButton}>Search</button>
     </form>
@@ -74,9 +74,10 @@ function PriceFilter({ min, max, resetEpoch, onApply }: {
   );
 }
 
-export function ShopCatalogue({ categories, products }: ShopCatalogueProps) {
+export function ShopCatalogue({ categories, products, mode = "shop" }: ShopCatalogueProps) {
   const params = useSearchParams();
-  const filters = readShopFilters(params, categories);
+  const filters = readShopFilters(params, categories, mode);
+  const offersPage = mode === "offers";
   const category = categories.find((item) => item.slug === filters.category);
   const subcategory = category?.subcategories.find((item) => subcategorySlug(item) === filters.subcategory);
   const matched = filterShopProducts(products, categories, filters);
@@ -85,13 +86,12 @@ export function ShopCatalogue({ categories, products }: ShopCatalogueProps) {
   const visible = matched.slice((page - 1) * SHOP_PAGE_SIZE, page * SHOP_PAGE_SIZE);
   const [resetEpoch, setResetEpoch] = useState(0);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<{ product: Product; sku: string } | null>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
 
   function update(patch: Partial<ShopFilters>) {
     // Read the latest URL so rapid successive changes cannot overwrite each other.
-    const current = readShopFilters(new URLSearchParams(window.location.search), categories);
-    const href = shopHref({ ...current, page: 1, ...patch });
+    const current = readShopFilters(new URLSearchParams(window.location.search), categories, mode);
+    const href = shopHref({ ...current, page: 1, ...patch }, mode);
     if (href !== window.location.pathname + window.location.search) {
       window.history.pushState(null, "", href);
     }
@@ -99,7 +99,7 @@ export function ShopCatalogue({ categories, products }: ShopCatalogueProps) {
 
   function reset() {
     setResetEpoch((epoch) => epoch + 1);
-    if (window.location.search) window.history.pushState(null, "", "/shop");
+    if (window.location.search) window.history.pushState(null, "", shopHref({}, mode));
   }
 
   const activeFilters = [
@@ -113,7 +113,7 @@ export function ShopCatalogue({ categories, products }: ShopCatalogueProps) {
       patch: { min: null, max: null },
     }] : []),
     ...(filters.stock ? [{ label: filters.stock === "in-stock" ? "In stock" : "Out of stock", patch: { stock: "" as const } }] : []),
-    ...(filters.offers ? [{ label: "Offers only", patch: { offers: false } }] : []),
+    ...(!offersPage && filters.offers ? [{ label: "Offers only", patch: { offers: false } }] : []),
   ];
 
   function changePage(nextPage: number) {
@@ -124,17 +124,17 @@ export function ShopCatalogue({ categories, products }: ShopCatalogueProps) {
 
   return (
     <>
-      <SearchForm key={`${resetEpoch}:${filters.q}`} initialQuery={filters.q} onSearch={(q) => {
+      <SearchForm id={`${mode}-query`} key={`${resetEpoch}:${filters.q}`} initialQuery={filters.q} onSearch={(q) => {
         update({ q });
         resultsHeading.current?.focus({ preventScroll: true });
       }} />
       <div className={styles.catalogue}>
-        <button type="button" className={styles.filterToggle} aria-expanded={filtersOpen} aria-controls="shop-filters"
+        <button type="button" className={styles.filterToggle} aria-expanded={filtersOpen} aria-controls={`${mode}-filters`}
           onClick={() => setFiltersOpen(!filtersOpen)}>
           <span>Filters{activeFilters.length ? ` (${activeFilters.length})` : ""}</span>
           <span aria-hidden="true">{filtersOpen ? "−" : "+"}</span>
         </button>
-        <aside id="shop-filters" className={styles.filters} data-open={filtersOpen} aria-label="Product filters">
+        <aside id={`${mode}-filters`} className={styles.filters} data-open={filtersOpen} aria-label="Product filters">
           <div className={styles.filterHeading}>
             <h2>Filters</h2>
             <button type="button" className={styles.textButton} onClick={reset}>Clear all</button>
@@ -162,7 +162,7 @@ export function ShopCatalogue({ categories, products }: ShopCatalogueProps) {
             <PriceFilter min={filters.min} max={filters.max} resetEpoch={resetEpoch}
               onApply={(min, max) => update({ min, max })} />
           </fieldset>
-          <fieldset className={styles.filterGroup}>
+          {!offersPage && <fieldset className={styles.filterGroup}>
             <legend>Availability</legend>
             <label className={styles.selectLabel}>
               <span className="srOnly">Stock availability</span>
@@ -176,7 +176,7 @@ export function ShopCatalogue({ categories, products }: ShopCatalogueProps) {
               <input type="checkbox" checked={filters.offers} onChange={(event) => update({ offers: event.target.checked })} />
               On offer only
             </label>
-          </fieldset>
+          </fieldset>}
           <button type="button" className={styles.mobileDone} onClick={() => {
             setFiltersOpen(false);
             resultsHeading.current?.focus();
@@ -184,10 +184,10 @@ export function ShopCatalogue({ categories, products }: ShopCatalogueProps) {
           }}>Show {matched.length} {matched.length === 1 ? "product" : "products"}</button>
         </aside>
 
-        <section className={styles.results} aria-labelledby="shop-results-title">
+        <section className={styles.results} aria-labelledby={`${mode}-results-title`}>
           <div className={styles.resultsHeading}>
             <div>
-              <h2 id="shop-results-title" ref={resultsHeading} tabIndex={-1}>{subcategory ?? category?.name ?? "All products"}</h2>
+              <h2 id={`${mode}-results-title`} ref={resultsHeading} tabIndex={-1}>{subcategory ?? category?.name ?? (offersPage ? "All offers" : "All products")}</h2>
               <p className={styles.resultCount} role="status">{matched.length} {matched.length === 1 ? "product" : "products"} found</p>
             </div>
             <label className={styles.sortLabel}>Sort by
@@ -210,15 +210,14 @@ export function ShopCatalogue({ categories, products }: ShopCatalogueProps) {
               {visible.map((product) => (
                 <ProductCard key={product.id} product={product}
                   categoryName={categories.find((item) => item.slug === product.categorySlug)?.name ?? product.subcategory ?? ""}
-                  onSelect={(product, sku) => setSelectedProduct({ product, sku })}
                   offersOnly={filters.offers}
                   imageSizes="(max-width: 760px) 46vw, (max-width: 1023px) 30vw, (max-width: 1149px) 33vw, (max-width: 1400px) 24vw, 342px" />
               ))}
             </div>
           ) : (
             <div className={styles.empty}>
-              <h3>No products found</h3>
-              <p>Try another search or change the filters to find what you need.</p>
+              <h3>{offersPage ? "No offers found" : "No products found"}</h3>
+              <p>{offersPage ? "Try another search or change the filters to browse available offers." : "Try another search or change the filters to find what you need."}</p>
               <button type="button" className={styles.primaryButton} onClick={() => { reset(); resultsHeading.current?.focus({ preventScroll: true }); }}>Clear all filters</button>
             </div>
           )}
@@ -231,10 +230,7 @@ export function ShopCatalogue({ categories, products }: ShopCatalogueProps) {
           )}
         </section>
       </div>
-      {selectedProduct && (
-        <ProductDialog key={selectedProduct.product.id} product={selectedProduct.product}
-          initialSku={selectedProduct.sku} onClose={() => setSelectedProduct(null)} />
-      )}
+
     </>
   );
 }

@@ -26,7 +26,7 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
             <h2>Explore</h2>
             <ul>
               <li><Link href="/#featured-products">Featured products</Link></li>
-              <li><Link href="/#offers">Current offers</Link></li>
+              <li><Link href="/offers">Current offers</Link></li>
               <li><Link href="/#store-info">Visit the shop</Link></li>
             </ul>
           </div>

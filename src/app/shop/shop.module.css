@@ -453,3 +453,60 @@
   }
   .sortLabel select { flex: 1; }
 }
+
+.offerIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  margin: 16px 0 26px;
+  padding: clamp(20px, 3.4vw, 42px);
+}
+
+.offerIntro h1 {
+  font-size: clamp(34px, 4.4vw, 51px);
+  font-weight: 750;
+  letter-spacing: -.05em;
+  line-height: 1.13;
+  margin-top: 6px;
+}
+
+.offerIntro p:not(.offerEyebrow) {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 580px;
+  margin-top: 10px;
+}
+
+.offerEyebrow {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: .035em;
+}
+
+.offerBrowse {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 9px 14px;
+  background: var(--white);
+}
+
+.offerBrowse:hover {
+  border-color: var(--accent-hover);
+  color: var(--accent-hover);
+  text-decoration: underline;
+}

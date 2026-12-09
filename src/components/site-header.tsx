@@ -72,7 +72,7 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
               {category.navigationLabel}
             </Link>
           ))}
-          <Link href="/#offers" onNavigate={() => closePanel()}>Offers</Link>
+          <Link href="/offers" onNavigate={() => closePanel()}>Offers</Link>
           <Link href="/#store-info" onNavigate={() => closePanel()}>Visit shop</Link>
         </nav>
         <div className={styles.actions}>
@@ -108,7 +108,7 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
               {category.navigationLabel} <span aria-hidden="true">→</span>
             </Link>
           ))}
-          <Link href="/#offers" onNavigate={() => closePanel()}>Offers <span aria-hidden="true">→</span></Link>
+          <Link href="/offers" onNavigate={() => closePanel()}>Offers <span aria-hidden="true">→</span></Link>
           <Link href="/#store-info" onNavigate={() => closePanel()}>Visit shop <span aria-hidden="true">→</span></Link>
         </nav>
       </div>

@@ -1,4 +1,6 @@
-export const store = {
+import type { StoreDetails } from "./storefront-types";
+
+export const store: StoreDetails = {
   name: "Island Moto Supply",
   location: "Nugegoda, Sri Lanka",
   hours: [

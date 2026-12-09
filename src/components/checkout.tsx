@@ -13,8 +13,7 @@ import { deliveryFeeLkr, districts, emptyCheckout, fulfilments, orderTotalLkr, p
 import type { CheckoutErrors, CheckoutForm, Fulfilment } from "@/lib/checkout/checkout";
 import { saveReceipt } from "@/lib/checkout/receipt-storage";
 import { submitDemoOrder } from "@/app/checkout/actions";
-import { store } from "@/lib/store";
-import { deliveryPolicy } from "@/lib/support";
+import type { StorefrontSettings } from "@/lib/storefront-types";
 import styles from "@/app/checkout/checkout.module.css";
 
 type TextKey = "name" | "phone" | "email" | "address" | "city" | "notes";
@@ -40,7 +39,7 @@ function TextField({ field, label, form, errors, onChange, type = "text", autoCo
   );
 }
 
-export function Checkout() {
+export function Checkout({ store, deliveryPolicy }: Pick<StorefrontSettings, "store" | "deliveryPolicy">) {
   const { ready, lines, totals, completeOrder } = useCart();
   const router = useRouter();
   const [form, setForm] = useState<CheckoutForm>(emptyCheckout);
@@ -49,7 +48,7 @@ export function Checkout() {
   const [pending, setPending] = useState(false);
   const lock = useRef(false);
   const errorRef = useRef<HTMLDivElement>(null);
-  const fee = deliveryFeeLkr(form.fulfilment, form.district);
+  const fee = deliveryFeeLkr(form.fulfilment, form.district, deliveryPolicy);
   const total = fee === null ? null : orderTotalLkr(totals.subtotalLkr, fee);
 
   function update(field: keyof CheckoutForm, value: string) {
@@ -142,7 +141,7 @@ export function Checkout() {
                 <label className={styles.choice} key={method}>
                   <input type="radio" name="fulfilment" id={`checkout-fulfilment-${method}`} value={method} checked={form.fulfilment === method} onChange={() => chooseFulfilment(method)} />
                   <span><strong>{fulfilments[method]}</strong><small>{method === "delivery" ? "Islandwide · Sample delivery rates" : store.location}</small></span>
-                  <span className={styles.choiceCost}>{method === "pickup" ? "Free" : fee !== null && form.fulfilment === "delivery" ? formatPrice(fee) : `From ${formatPrice(deliveryPolicy.localFeeLkr)}`}</span>
+                  <span className={styles.choiceCost}>{method === "pickup" ? "Free" : fee !== null && form.fulfilment === "delivery" ? formatPrice(fee) : `From ${formatPrice(Math.min(deliveryPolicy.localFeeLkr, deliveryPolicy.otherFeeLkr))}`}</span>
                 </label>
               ))}
             </div>

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { CartProvider } from "@/components/cart-provider";
-import { products } from "@/lib/catalogue/products";
+import { getCatalogue, getStorefrontSettings } from "@/lib/storefront";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { categories } from "@/lib/catalogue/categories";
+import { siteConfig, siteName, homeTitle, homeDescription } from "@/lib/site-config";
 import "./globals.css";
 
 const dmSans = localFont({
@@ -16,13 +16,16 @@ const dmSans = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Island Moto Supply | Motorcycle Gear & Accessories",
-    template: "%s | Island Moto Supply",
+    default: homeTitle,
+    template: `%s | ${siteName}`,
   },
-  description: "Explore motorcycle helmets, riding gear, bike accessories and care essentials at Island Moto Supply, Sri Lanka.",
+  description: homeDescription,
+  ...(siteConfig.indexable ? {} : { robots: { index: false, follow: true } }),
+  ...(siteConfig.origin ? { metadataBase: new URL(siteConfig.origin) } : {}),
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [{ categories, products }, { store }] = await Promise.all([getCatalogue(), getStorefrontSettings()]);
   return (
     <html lang="en-LK" className={dmSans.variable}>
       <body>
@@ -30,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CartProvider catalogue={products}>
           <SiteHeader categories={categories} />
           <main id="main-content" tabIndex={-1}>{children}</main>
-          <SiteFooter categories={categories} />
+          <SiteFooter categories={categories} store={store} />
         </CartProvider>
       </body>
     </html>

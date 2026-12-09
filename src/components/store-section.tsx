@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { store } from "@/lib/store";
+import type { StoreDetails } from "@/lib/storefront-types";
 import styles from "./store-section.module.css";
 
-export function StoreSection() {
+export function StoreSection({ store }: { store: StoreDetails }) {
   return (
     <section id="store-info" tabIndex={-1} className={`container ${styles.section}`} aria-labelledby="store-title">
       <div className={styles.photo}>

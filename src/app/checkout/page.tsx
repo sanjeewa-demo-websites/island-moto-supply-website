@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getStorefrontSettings } from "@/lib/storefront";
 import { Checkout } from "@/components/checkout";
 import styles from "./checkout.module.css";
 
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function CheckoutPage() {
+export default async function CheckoutPage() {
+  const { store, deliveryPolicy } = await getStorefrontSettings();
   return (
     <div className={`container ${styles.page}`}>
       <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
@@ -18,7 +20,7 @@ export default function CheckoutPage() {
       </nav>
       <h1 className={styles.heading}>Checkout</h1>
       <p className={styles.subtitle}>Enter your details and choose how to receive your gear.</p>
-      <Checkout />
+      <Checkout store={store} deliveryPolicy={deliveryPolicy} />
     </div>
   );
 }

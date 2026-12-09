@@ -1,17 +1,16 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
-import { categories } from "@/lib/catalogue/categories";
+import { getCatalogue } from "@/lib/storefront";
 import { shopHref } from "@/lib/catalogue/shop-filters";
 import { DemoNotice, InfoPage, SupportActions } from "@/components/support/info-page";
 import styles from "@/components/support/support.module.css";
 
-export const metadata: Metadata = {
-  title: "About us",
-  description: "Explore the Island Moto Supply concept: everyday motorcycle gear, accessories and a straightforward shopping experience for Sri Lankan riders.",
-};
+export const metadata = publicPageMetadata("/about", "About us",
+  "Explore the Island Moto Supply concept: everyday motorcycle gear, accessories and a straightforward shopping experience for Sri Lankan riders.");
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { categories } = await getCatalogue();
   return (
     <InfoPage title="About us" intro="Practical gear for the way you ride.">
       <div className={styles.split}>

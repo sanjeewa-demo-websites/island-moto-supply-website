@@ -1,17 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { formatPrice } from "@/lib/catalogue/pricing";
-import { deliveryPolicy, exchangePolicy } from "@/lib/support";
-import { store } from "@/lib/store";
+import { getStorefrontSettings } from "@/lib/storefront";
 import { DemoNotice, InfoPage, SupportActions } from "@/components/support/info-page";
 import styles from "@/components/support/support.module.css";
 
-export const metadata: Metadata = {
-  title: "Delivery & returns",
-  description: "Review sample delivery rates for Sri Lanka, store pickup, payment options and the example exchange process at Island Moto Supply.",
-};
+export const metadata = publicPageMetadata("/delivery-returns", "Delivery & returns",
+  "Review sample delivery rates for Sri Lanka, store pickup, payment options and the example exchange process at Island Moto Supply.");
 
-export default function DeliveryReturnsPage() {
+export default async function DeliveryReturnsPage() {
+  const { store, deliveryPolicy, exchangePolicy } = await getStorefrontSettings();
   return (
     <InfoPage title="Delivery & returns" intro="Know the delivery costs, collection options and sample exchange process before you order.">
       <DemoNotice>These are illustrative delivery estimates and store policies, not a promise of fulfilment or a live returns policy. No real orders or returns will be processed.</DemoNotice>

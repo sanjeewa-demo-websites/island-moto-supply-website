@@ -1,17 +1,16 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { formatPrice } from "@/lib/catalogue/pricing";
-import { deliveryPolicy, exchangePolicy } from "@/lib/support";
-import { store } from "@/lib/store";
+import { getStorefrontSettings } from "@/lib/storefront";
+import type { StorefrontSettings } from "@/lib/storefront-types";
 import { DemoNotice, InfoPage, SupportActions } from "@/components/support/info-page";
 import styles from "@/components/support/support.module.css";
 
-export const metadata: Metadata = {
-  title: "Frequently asked questions",
-  description: "Find answers about shopping, product options, delivery, pickup, payment and returns at the Island Moto Supply demo storefront.",
-};
+export const metadata = publicPageMetadata("/faq", "Frequently asked questions",
+  "Find answers about shopping, product options, delivery, pickup, payment and returns at the Island Moto Supply demo storefront.");
 
-const groups = [
+function faqGroups({ store, deliveryPolicy, exchangePolicy }: StorefrontSettings) {
+  return [
   { id: "products", title: "Products & availability", questions: [
     { question: "How do I find the right gear?", answer: <>Browse the <Link href="/shop">shop</Link> by category or search for a product. Product pages show the available variants, listed specifications and prices.</> },
     { question: "How do I check whether an item is available?", answer: <>Select a product option to see its sample stock status. Out-of-stock options cannot be added to the cart. Availability is demonstration data.</> },
@@ -20,7 +19,7 @@ const groups = [
   { id: "delivery", title: "Delivery & pickup", questions: [
     { question: "Do you deliver across Sri Lanka?", answer: <>The demo checkout supports all 25 districts. Sample delivery is {formatPrice(deliveryPolicy.localFeeLkr)} for {deliveryPolicy.localDistricts.join(" and ")}, and {formatPrice(deliveryPolicy.otherFeeLkr)} for other districts. See <Link href="/delivery-returns">delivery &amp; returns</Link> for details.</> },
     { question: "Can I collect an order from the shop?", answer: <>Yes, the demo checkout includes free store pickup in {store.location}. See the <Link href="/visit-shop">sample shop details</Link>. No actual collection is arranged.</> },
-    { question: "How long does delivery take?", answer: <>The example estimates are {deliveryPolicy.localEstimate} for Colombo and Gampaha, and {deliveryPolicy.otherEstimate} for other districts after dispatch. These are illustrative, not guaranteed delivery times.</> },
+    { question: "How long does delivery take?", answer: <>The example estimates are {deliveryPolicy.localEstimate} for {deliveryPolicy.localDistricts.join(" and ")}, and {deliveryPolicy.otherEstimate} for other districts after dispatch. These are illustrative, not guaranteed delivery times.</> },
   ] },
   { id: "orders", title: "Orders & payment", questions: [
     { question: "Which payment methods are available?", answer: <>Choose cash on delivery, pay at the store for pickup, or demo bank transfer. There is no payment gateway or actual transfer in this storefront.</> },
@@ -33,8 +32,10 @@ const groups = [
     { question: "How do I contact Island Moto Supply?", answer: <>Use the <Link href="/contact">demo contact form</Link> to test an enquiry. No message is sent to a real store, and verified contact channels will be added when the site is connected to a merchant.</> },
   ] },
 ];
+}
 
-export default function FAQPage() {
+export default async function FAQPage() {
+  const groups = faqGroups(await getStorefrontSettings());
   return (
     <InfoPage title="Frequently asked questions" intro="Quick answers about products, ordering, delivery and getting help.">
       <DemoNotice>Answers explain how this sample storefront works. Actual product stock, policies and fulfilment must be confirmed by a real retailer.</DemoNotice>

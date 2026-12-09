@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Island Moto Supply
 
-## Getting Started
+A Next.js App Router demonstration storefront for Sri Lankan motorcycle shops. It uses local sample data, a responsive catalogue, product variants and discounts, a persistent cart, validated demo checkout, and customer support pages. No real orders, payments, inventory changes or messages are submitted.
 
-First, run the development server:
+## Run locally
 
-```bash
+Requires a Node.js version supported by the installed Next.js release. Use npm and the checked-in lockfile.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+npm test
+npm run lint
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app requires a Next.js server runtime for its server actions; it is not a static HTML export.
 
-## Learn More
+## SEO and deployment
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` to `.env.local` as needed. Leave `SITE_URL` blank for local development. When deployed, set it to the actual public HTTPS origin (without any path). Configure `SITE_INDEXABLE=true` only after reviewing the content and deciding to let search engines index that deployment. The default is **noindex**, which is appropriate for this demo. Rebuild after changing these settings; pages are prerendered.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Public pages have distinct titles and descriptions, and their canonical and social URLs use the configured deployment origin.
+- Product variant links canonicalize to the product route, and filtered catalogue links to the main catalogue or offers route.
+- `/robots.txt` permits crawlers to read noindex directives. It advertises the sitemap only when indexing is enabled.
+- `/sitemap.xml` lists only public pages and published products when indexing is enabled.
+- Cart, checkout and order confirmation always have noindex directives and are never listed in the sitemap. Invalid products render the product-not-found state and noindex; if the Next.js page shell has already streamed, the HTTP status can remain 200 (documented Cache Components behavior).
+- Website and breadcrumb structured data are emitted in indexable mode. Merchant-listing product offers, reviews and local business claims are intentionally omitted because this is a fictional shop.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Development layout
 
-## Deploy on Vercel
+- `src/app`: routes, metadata, and demo server actions.
+- `src/components`: responsive UI.
+- `src/lib/storefront.ts`: server-side data access boundary.
+- `src/lib/storefront-types.ts`: public data contracts for the future CMS adapter.
+- `src/lib/catalogue`: seed data, projection, validation, filters and pricing.
+- `src/lib/store.ts`, `src/lib/store-policy.ts`: sample business settings.
+- `src/lib/cart`, `src/lib/checkout`: isolated shopping and order validation logic.
+- `tests`: automated tests of catalogue, settings, pricing, cart, demo checkout and SEO configuration.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [Payload CMS integration plan](docs/payload-integration.md) for the migration and launch checklist.

@@ -8,7 +8,7 @@ import { availableQuantity, formatPrice, isDiscounted, sellingPrice, variantLabe
 import { productHref, productImages, selectedVariant } from "@/lib/catalogue/product-details";
 import { shopHref } from "@/lib/catalogue/shop-filters";
 import type { Category, Product, ProductImage, ProductVariant } from "@/lib/catalogue/types";
-import { store } from "@/lib/store";
+import type { StoreDetails } from "@/lib/storefront-types";
 import styles from "@/app/shop/[slug]/product.module.css";
 import { ProductPurchase } from "./product-purchase";
 
@@ -53,6 +53,7 @@ function ProductGallery({ images, productName }: { images: ProductImage[]; produ
 interface DetailProps {
   product: Product;
   category?: Category;
+  store: StoreDetails;
 }
 
 interface ViewProps extends DetailProps {
@@ -61,7 +62,7 @@ interface ViewProps extends DetailProps {
   onSelect?: (sku: string) => void;
 }
 
-export function ProductDetailView({ product, variant, category, pending = false, onSelect }: ViewProps) {
+export function ProductDetailView({ product, variant, category, store, pending = false, onSelect }: ViewProps) {
   const optionId = useId();
   const price = sellingPrice(variant);
   const discounted = isDiscounted(variant);
@@ -171,7 +172,7 @@ export function ProductDetailView({ product, variant, category, pending = false,
   );
 }
 
-export function ProductDetails({ product, category }: DetailProps) {
+export function ProductDetails({ product, category, store }: DetailProps) {
   const params = useSearchParams();
   const variant = selectedVariant(product, params.get("variant"));
 
@@ -182,5 +183,5 @@ export function ProductDetails({ product, category }: DetailProps) {
     }
   }
 
-  return <ProductDetailView product={product} category={category} variant={variant} onSelect={selectVariant} />;
+  return <ProductDetailView product={product} category={category} store={store} variant={variant} onSelect={selectVariant} />;
 }

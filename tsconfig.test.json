@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "rootDir": "src/lib",
+    "outDir": ".test-build"
+  },
+  "include": [
+    "src/lib/catalogue/*.ts",
+    "src/lib/cart/cart.ts",
+    "src/lib/checkout/checkout.ts",
+    "src/lib/checkout/receipt-storage.ts",
+    "src/lib/site-config.ts",
+    "src/lib/store.ts",
+    "src/lib/storefront-types.ts",
+    "src/lib/store-policy.ts",
+    "src/lib/support.ts"
+  ]
+}

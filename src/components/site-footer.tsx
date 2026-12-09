@@ -2,10 +2,10 @@ import Link from "next/link";
 import { shopHref } from "@/lib/catalogue/shop-filters";
 import { Brand } from "./brand";
 import type { Category } from "@/lib/catalogue/types";
-import { store } from "@/lib/store";
+import type { StoreDetails } from "@/lib/storefront-types";
 import styles from "./site-footer.module.css";
 
-export function SiteFooter({ categories }: { categories: Category[] }) {
+export function SiteFooter({ categories, store }: { categories: Category[]; store: StoreDetails }) {
   return (
     <footer className={styles.footer}>
       <div className="container">

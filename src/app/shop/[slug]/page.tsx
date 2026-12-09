@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { publicPageMetadata, breadcrumbSchema } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { categories } from "@/lib/catalogue/categories";
-import { products } from "@/lib/catalogue/products";
+import { getCatalogue, getStorefrontSettings } from "@/lib/storefront";
 import { displayVariant } from "@/lib/catalogue/pricing";
 import { findProduct, publishedProducts, relatedProducts } from "@/lib/catalogue/product-details";
 import { shopHref } from "@/lib/catalogue/shop-filters";
@@ -13,19 +14,22 @@ import styles from "./product.module.css";
 
 type ProductPageProps = PageProps<"/shop/[slug]">;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { products } = await getCatalogue();
   return publishedProducts(products).map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const { products } = await getCatalogue();
   const product = findProduct(products, slug);
-  if (!product) return { title: "Product not found" };
-  return { title: product.name, description: product.description };
+  if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
+  return publicPageMetadata(`/shop/${product.slug}`, product.name, product.description, product.images[0]);
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
+  const [{ categories, products }, { store }] = await Promise.all([getCatalogue(), getStorefrontSettings()]);
   const product = findProduct(products, slug);
   if (!product) notFound();
 
@@ -34,6 +38,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <div className={`container ${styles.page}`}>
+      <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Shop", path: "/shop" }, { name: product.name, path: `/shop/${product.slug}` }])} />
       <nav className={styles.breadcrumb} aria-label="Breadcrumb">
         <Link href="/">Home</Link><span aria-hidden="true">/</span>
         <Link href="/shop">Shop</Link><span aria-hidden="true">/</span>
@@ -41,8 +46,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <span aria-current="page">{product.name}</span>
       </nav>
 
-      <Suspense fallback={<ProductDetailView product={product} variant={displayVariant(product)} category={category} pending />}>
-        <ProductDetails product={product} category={category} />
+      <Suspense fallback={<ProductDetailView product={product} variant={displayVariant(product)} category={category} store={store} pending />}>
+        <ProductDetails product={product} category={category} store={store} />
       </Suspense>
 
       {related.length > 0 && (

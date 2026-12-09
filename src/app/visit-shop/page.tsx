@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
-import { store } from "@/lib/store";
+import { getStorefrontSettings } from "@/lib/storefront";
 import { DemoNotice, InfoPage, StoreHours, SupportActions } from "@/components/support/info-page";
 import styles from "@/components/support/support.module.css";
 
-export const metadata: Metadata = {
-  title: "Visit the shop",
-  description: "View the example Island Moto Supply shop location, opening hours and store pickup information in Nugegoda, Sri Lanka.",
-};
+export const metadata = publicPageMetadata("/visit-shop", "Visit the shop",
+  "View the example Island Moto Supply shop location, opening hours and store pickup information in Sri Lanka.");
 
-export default function VisitShopPage() {
+export default async function VisitShopPage() {
+  const { store } = await getStorefrontSettings();
   return (
     <InfoPage title="Visit the shop" intro="Explore the range in person or choose free store pickup when ordering.">
       <DemoNotice>This is a sample shop location and schedule. There is no physical Island Moto Supply store to visit or collect demo orders from.</DemoNotice>

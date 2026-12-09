@@ -4,6 +4,7 @@ import styles from "../checkout.module.css";
 
 export const metadata: Metadata = {
   title: "Demo order confirmation",
+  description: "Review the summary of your sample checkout. No real order or payment has been made.",
   robots: { index: false, follow: false },
 };
 

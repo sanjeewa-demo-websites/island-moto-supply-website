@@ -1,17 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
-import { categories } from "@/lib/catalogue/categories";
-import { products } from "@/lib/catalogue/products";
+import { getCatalogue } from "@/lib/storefront";
 import { ShopCatalogue } from "@/components/shop-catalogue";
 import styles from "./shop.module.css";
 
-export const metadata: Metadata = {
-  title: "Shop motorcycle gear & accessories",
-  description: "Browse helmets, riding gear, bike accessories and care essentials. Search and compare prices, offers and availability at Island Moto Supply.",
-};
+export const metadata = publicPageMetadata("/shop", "Shop motorcycle gear & accessories",
+  "Browse helmets, riding gear, bike accessories and care essentials. Search and compare prices, offers and availability at Island Moto Supply.");
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const { categories, products } = await getCatalogue();
   return (
     <div className={styles.main}>
       <div className="container">

@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
-import { formatPrice, isDiscounted, sellingPrice, variantLabel } from "@/lib/catalogue/pricing";
+import { availableQuantity, formatPrice, isDiscounted, sellingPrice, variantLabel } from "@/lib/catalogue/pricing";
 import { productHref, productImages, selectedVariant } from "@/lib/catalogue/product-details";
 import { shopHref } from "@/lib/catalogue/shop-filters";
 import type { Category, Product, ProductImage, ProductVariant } from "@/lib/catalogue/types";
 import { store } from "@/lib/store";
 import styles from "@/app/shop/[slug]/product.module.css";
+import { ProductPurchase } from "./product-purchase";
 
 function ProductGallery({ images, productName }: { images: ProductImage[]; productName: string }) {
   const [active, setActive] = useState(0);
@@ -64,7 +65,7 @@ export function ProductDetailView({ product, variant, category, pending = false,
   const optionId = useId();
   const price = sellingPrice(variant);
   const discounted = isDiscounted(variant);
-  const available = variant.availability === "in-stock";
+  const available = availableQuantity(variant) > 0;
   const singleColour = new Set(product.variants.map((option) => option.colour)).size === 1;
   const singleSize = new Set(product.variants.map((option) => option.size)).size === 1;
   const sizeOnly = singleColour && !singleSize && product.variants.every((option) => option.size);
@@ -104,7 +105,7 @@ export function ProductDetailView({ product, variant, category, pending = false,
                           <input className="srOnly" id={`${optionId}-${index}`} type="radio" name={optionId}
                             value={option.sku} checked={option.sku === variant.sku} onChange={() => onSelect?.(option.sku)} />
                           <span>{optionLabel}</span>
-                          {option.availability === "out-of-stock" && <small>Out of stock</small>}
+                          {availableQuantity(option) === 0 && <small>Out of stock</small>}
                         </label>
                       );
                     })}
@@ -121,6 +122,8 @@ export function ProductDetailView({ product, variant, category, pending = false,
             </div>
           )}
 
+          <ProductPurchase key={variant.sku} productId={product.id} variant={variant} pending={pending} />
+
           {available ? (
             <div className={styles.fulfilment}>
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h12v12H3zM15 9h4l2 3v5h-6M3 17h2m5 0h5"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/></svg>
@@ -129,7 +132,7 @@ export function ProductDetailView({ product, variant, category, pending = false,
           ) : (
             <div className={styles.unavailableNotice}>
               <strong>This option is currently unavailable.</strong>
-              <p>{product.variants.some((option) => option.availability === "in-stock") ? "Choose another available option or explore similar products." : "Explore other products in the catalogue."}</p>
+              <p>{product.variants.some((option) => availableQuantity(option) > 0) ? "Choose another available option or explore similar products." : "Explore other products in the catalogue."}</p>
             </div>
           )}
           <Link className={styles.browseLink} href={shopHref({ category: category?.slug })}>

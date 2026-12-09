@@ -308,3 +308,39 @@
 @media (prefers-reduced-motion: reduce) {
   .imageFrame img { transition: none; }
 }
+
+.purchase { margin-top: 24px; }
+.purchaseRow { display: flex; align-items: flex-end; gap: 12px; }
+.quantityLabel { font-weight: 650; font-size: 13px; margin-bottom: 7px; }
+.addButton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.addButton:hover:not(:disabled) { background: var(--accent-hover); }
+.addButton:disabled { background: var(--surface); color: var(--muted); border-color: var(--border); cursor: not-allowed; }
+.purchaseRow .addButton { flex: 1; min-width: 0; }
+.stockHint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.purchaseStatus { display: flex; flex-wrap: wrap; gap: 4px 13px; justify-content: space-between; align-items: center; font-size: 14px; }
+.purchaseStatus p { color: #376a47; font-weight: 600; }
+.purchaseStatus p[data-error="true"] { color: #8b4d2b; }
+.purchaseStatus p:not(:empty) { margin-top: 10px; }
+.purchaseStatus a { color: var(--accent); font-weight: 650; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; }
+.purchaseStatus a:hover { text-decoration: underline; }
+
+@media (max-width: 360px) {
+  .purchaseRow { gap: 8px; }
+  .addButton { padding-inline: 8px; font-size: 14px; }
+  .addButton svg { display: none; }
+}

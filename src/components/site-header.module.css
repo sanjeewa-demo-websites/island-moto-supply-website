@@ -239,7 +239,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1200px) {
   .desktopNav {
     display: none;
   }
@@ -323,4 +323,33 @@
 
 @media (max-width: 600px) {
   .searchSubmit { padding-inline: 13px; }
+}
+
+
+.cartButton { position: relative; }
+.cartCount {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding-inline: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--white);
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+@media (max-width: 360px) {
+  .navigation { gap: 6px; }
+  .actions { gap: 4px; }
+  .brand { gap: 6px; }
+  .brandMark { width: 30px; height: 30px; }
+  .wordmark { font-size: 17px; }
 }

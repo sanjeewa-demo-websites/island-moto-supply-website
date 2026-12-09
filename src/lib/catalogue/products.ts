@@ -11,9 +11,9 @@ export const products: Product[] = [
     description: "A matte black full-face helmet with a clear visor and a modern street-riding profile.",
     images: [{ src: "/images/products/helmet-full.webp", alt: "Matte black full-face motorcycle helmet" }],
     variants: [
-      { sku: "IMS-H001-M", size: "M", colour: "Matte black", regularPriceLkr: 12500, availability: "in-stock" },
-      { sku: "IMS-H001-L", size: "L", colour: "Matte black", regularPriceLkr: 12500, availability: "in-stock" },
-      { sku: "IMS-H001-XL", size: "XL", colour: "Matte black", regularPriceLkr: 12500, availability: "out-of-stock" },
+      { sku: "IMS-H001-M", size: "M", colour: "Matte black", regularPriceLkr: 12500, stockQuantity: 6, availability: "in-stock" },
+      { sku: "IMS-H001-L", size: "L", colour: "Matte black", regularPriceLkr: 12500, stockQuantity: 4, availability: "in-stock" },
+      { sku: "IMS-H001-XL", size: "XL", colour: "Matte black", regularPriceLkr: 12500, stockQuantity: 0, availability: "out-of-stock" },
     ],
     specifications: [
       { label: "Helmet type", value: "Full face" },
@@ -33,8 +33,8 @@ export const products: Product[] = [
     description: "Black textile riding gloves with molded knuckle panels and adjustable wrist straps.",
     images: [{ src: "/images/products/gloves.webp", alt: "Pair of black motorcycle riding gloves" }],
     variants: [
-      { sku: "IMS-G001-M", size: "M", colour: "Black", regularPriceLkr: 3450, availability: "in-stock" },
-      { sku: "IMS-G001-L", size: "L", colour: "Black", regularPriceLkr: 3450, availability: "in-stock" },
+      { sku: "IMS-G001-M", size: "M", colour: "Black", regularPriceLkr: 3450, stockQuantity: 12, availability: "in-stock" },
+      { sku: "IMS-G001-L", size: "L", colour: "Black", regularPriceLkr: 3450, stockQuantity: 8, availability: "in-stock" },
     ],
     specifications: [
       { label: "Material", value: "Textile" },
@@ -53,7 +53,7 @@ export const products: Product[] = [
     subcategory: "Phone mounts",
     description: "An adjustable phone holder with a handlebar mounting bracket and four corner retainers.",
     images: [{ src: "/images/products/phone-mount.webp", alt: "Black motorcycle handlebar phone holder" }],
-    variants: [{ sku: "IMS-A001", colour: "Black", regularPriceLkr: 2850, availability: "in-stock" }],
+    variants: [{ sku: "IMS-A001", colour: "Black", regularPriceLkr: 2850, stockQuantity: 10, availability: "in-stock" }],
     specifications: [
       { label: "Mount", value: "Handlebar clamp" },
       { label: "Holder", value: "Adjustable four-corner grip" },
@@ -73,8 +73,8 @@ export const products: Product[] = [
     description: "A lightweight silver and black motorcycle cover with a compact storage pouch.",
     images: [{ src: "/images/products/bike-cover.webp", alt: "Folded silver motorcycle cover and storage pouch" }],
     variants: [
-      { sku: "IMS-A002-L", size: "L", colour: "Silver / black", regularPriceLkr: 4250, availability: "out-of-stock" },
-      { sku: "IMS-A002-XL", size: "XL", colour: "Silver / black", regularPriceLkr: 4750, availability: "out-of-stock" },
+      { sku: "IMS-A002-L", size: "L", colour: "Silver / black", regularPriceLkr: 4250, stockQuantity: 0, availability: "out-of-stock" },
+      { sku: "IMS-A002-XL", size: "XL", colour: "Silver / black", regularPriceLkr: 4750, stockQuantity: 0, availability: "out-of-stock" },
     ],
     specifications: [
       { label: "Includes", value: "Cover and storage pouch" },
@@ -93,8 +93,8 @@ export const products: Product[] = [
     description: "A classic cream open-face helmet with a clear drop-down visor.",
     images: [{ src: "/images/products/helmet-open.webp", alt: "Cream open-face helmet with a clear visor" }],
     variants: [
-      { sku: "IMS-H002-M", size: "M", colour: "Cream", regularPriceLkr: 8500, salePriceLkr: 7450, availability: "in-stock" },
-      { sku: "IMS-H002-L", size: "L", colour: "Cream", regularPriceLkr: 8500, salePriceLkr: 7450, availability: "in-stock" },
+      { sku: "IMS-H002-M", size: "M", colour: "Cream", regularPriceLkr: 8500, salePriceLkr: 7450, stockQuantity: 5, availability: "in-stock" },
+      { sku: "IMS-H002-L", size: "L", colour: "Cream", regularPriceLkr: 8500, salePriceLkr: 7450, stockQuantity: 3, availability: "in-stock" },
     ],
     specifications: [
       { label: "Helmet type", value: "Open face" },
@@ -114,8 +114,8 @@ export const products: Product[] = [
     description: "A practical dark rain jacket and matching trousers for wet-weather commuting.",
     images: [{ src: "/images/products/rainwear.webp", alt: "Dark motorcycle rain jacket and trousers" }],
     variants: [
-      { sku: "IMS-G002-L", size: "L", colour: "Charcoal", regularPriceLkr: 6250, salePriceLkr: 5490, availability: "in-stock" },
-      { sku: "IMS-G002-XL", size: "XL", colour: "Charcoal", regularPriceLkr: 6250, salePriceLkr: 5490, availability: "in-stock" },
+      { sku: "IMS-G002-L", size: "L", colour: "Charcoal", regularPriceLkr: 6250, salePriceLkr: 5490, stockQuantity: 5, availability: "in-stock" },
+      { sku: "IMS-G002-XL", size: "XL", colour: "Charcoal", regularPriceLkr: 6250, salePriceLkr: 5490, stockQuantity: 2, availability: "in-stock" },
     ],
     specifications: [
       { label: "Includes", value: "Jacket and trousers" },
@@ -133,7 +133,7 @@ export const products: Product[] = [
     subcategory: "Mirrors",
     description: "A matching pair of angular black motorcycle mirrors with threaded mounting stems.",
     images: [{ src: "/images/products/mirrors.webp", alt: "Pair of black rectangular motorcycle mirrors" }],
-    variants: [{ sku: "IMS-A003", colour: "Black", regularPriceLkr: 3200, salePriceLkr: 2690, availability: "in-stock" }],
+    variants: [{ sku: "IMS-A003", colour: "Black", regularPriceLkr: 3200, salePriceLkr: 2690, stockQuantity: 9, availability: "in-stock" }],
     specifications: [
       { label: "Pack", value: "Left and right mirror" },
       { label: "Finish", value: "Black" },
@@ -152,7 +152,7 @@ export const products: Product[] = [
     subcategory: "Maintenance accessories",
     description: "A chain cleaning and lubrication set with two spray cans and a chain-cleaning brush.",
     images: [{ src: "/images/products/chain-care.webp", alt: "Two chain care spray cans and a red cleaning brush" }],
-    variants: [{ sku: "IMS-C001", regularPriceLkr: 3850, salePriceLkr: 3290, availability: "in-stock" }],
+    variants: [{ sku: "IMS-C001", regularPriceLkr: 3850, salePriceLkr: 3290, stockQuantity: 14, availability: "in-stock" }],
     specifications: [
       { label: "Includes", value: "Chain cleaner, lubricant and brush" },
       { label: "Use", value: "Motorcycle chain maintenance" },

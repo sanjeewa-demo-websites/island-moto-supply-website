@@ -6,6 +6,7 @@ import { shopHref } from "@/lib/catalogue/shop-filters";
 import { useEffect, useRef, useState } from "react";
 import type { Category } from "@/lib/catalogue/types";
 import { Brand } from "./brand";
+import { useCart } from "./cart-provider";
 import styles from "./site-header.module.css";
 
 interface SiteHeaderProps {
@@ -14,6 +15,8 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ categories }: SiteHeaderProps) {
   const router = useRouter();
+  const { totals, ready } = useCart();
+  const itemCount = ready ? totals.itemCount : 0;
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const [query, setQuery] = useState("");
   const searchToggle = useRef<HTMLButtonElement>(null);
@@ -87,6 +90,17 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
           >
             <span className={styles.searchIcon} aria-hidden="true" />
           </button>
+          <Link
+            className={`${styles.iconButton} ${styles.cartButton}`}
+            href="/cart"
+            aria-label={`Shopping cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
+            onNavigate={() => closePanel()}
+          >
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 3h2l2.4 12h11.8l2-8H6" /><circle cx="9" cy="20" r="1.2" /><circle cx="18" cy="20" r="1.2" />
+            </svg>
+            {itemCount > 0 && <span className={styles.cartCount} aria-hidden="true">{itemCount > 99 ? "99+" : itemCount}</span>}
+          </Link>
           <button
             type="button"
             className={`${styles.iconButton} ${styles.menuButton}`}

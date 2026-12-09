@@ -12,18 +12,25 @@ export function sellingPrice(variant: ProductVariant): number {
   return isDiscounted(variant) ? variant.salePriceLkr! : variant.regularPriceLkr;
 }
 
+/** Both a manual availability override and physical stock must permit ordering. */
+export function availableQuantity(variant: ProductVariant): number {
+  return variant.availability === "in-stock" && Number.isSafeInteger(variant.stockQuantity) && variant.stockQuantity > 0
+    ? variant.stockQuantity
+    : 0;
+}
+
 export function isInStock(product: Product): boolean {
-  return product.variants.some((variant) => variant.availability === "in-stock");
+  return product.variants.some((variant) => availableQuantity(variant) > 0);
 }
 
 export function canBeOrderedOnSale(product: Product): boolean {
   return product.variants.some(
-    (variant) => variant.availability === "in-stock" && isDiscounted(variant),
+    (variant) => availableQuantity(variant) > 0 && isDiscounted(variant),
   );
 }
 
 export function displayVariants(product: Product, offersOnly = false): ProductVariant[] {
-  const available = product.variants.filter((variant) => variant.availability === "in-stock");
+  const available = product.variants.filter((variant) => availableQuantity(variant) > 0);
   const discounted = offersOnly ? available.filter(isDiscounted) : [];
   if (discounted.length > 0) return discounted;
   return available.length ? available : product.variants;

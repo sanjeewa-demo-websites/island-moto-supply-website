@@ -18,6 +18,8 @@ export interface ProductVariant {
   colour?: string;
   regularPriceLkr: number;
   salePriceLkr?: number;
+  /** Sample stock count in the demo; later supplied by the catalogue backend. */
+  stockQuantity: number;
   availability: "in-stock" | "out-of-stock";
   image?: ProductImage;
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { CartProvider } from "@/components/cart-provider";
+import { products } from "@/lib/catalogue/products";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { categories } from "@/lib/catalogue/categories";
@@ -25,9 +27,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-LK" className={dmSans.variable}>
       <body>
         <a className="skipLink" href="#main-content">Skip to content</a>
-        <SiteHeader categories={categories} />
-        <main id="main-content" tabIndex={-1}>{children}</main>
-        <SiteFooter categories={categories} />
+        <CartProvider catalogue={products}>
+          <SiteHeader categories={categories} />
+          <main id="main-content" tabIndex={-1}>{children}</main>
+          <SiteFooter categories={categories} />
+        </CartProvider>
       </body>
     </html>
   );

@@ -13,6 +13,7 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
           <div className={styles.brandColumn}>
             <Brand />
             <p>Motorcycle helmets, riding gear and accessories for everyday riders in Sri Lanka.</p>
+            <p>{store.location} · Sample store</p>
           </div>
           <div>
             <h2>Shop</h2>
@@ -27,14 +28,18 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
             <ul>
               <li><Link href="/#featured-products">Featured products</Link></li>
               <li><Link href="/offers">Current offers</Link></li>
-              <li><Link href="/cart">Shopping cart</Link></li>
-              <li><Link href="/#store-info">Visit the shop</Link></li>
+              <li><Link href="/about">About us</Link></li>
+              <li><Link href="/visit-shop">Visit the shop</Link></li>
             </ul>
           </div>
           <div>
-            <h2>Store</h2>
-            <p>{store.location}</p>
-            <p>Islandwide delivery and store pickup</p>
+            <h2>Customer care</h2>
+            <ul>
+              <li><Link href="/contact">Contact us</Link></li>
+              <li><Link href="/delivery-returns">Delivery &amp; returns</Link></li>
+              <li><Link href="/faq">FAQs</Link></li>
+              <li><Link href="/cart">Shopping cart</Link></li>
+            </ul>
           </div>
         </div>
         <div className={styles.bottom}>

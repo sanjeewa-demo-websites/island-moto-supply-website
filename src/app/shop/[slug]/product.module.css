@@ -344,3 +344,5 @@
   .addButton { padding-inline: 8px; font-size: 14px; }
   .addButton svg { display: none; }
 }
+
+.deliveryLink { display: inline-flex; align-items: center; min-height: 30px; margin-top: 2px; font-size: 13px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }

@@ -127,7 +127,7 @@ export function ProductDetailView({ product, variant, category, pending = false,
           {available ? (
             <div className={styles.fulfilment}>
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h12v12H3zM15 9h4l2 3v5h-6M3 17h2m5 0h5"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/></svg>
-              <div><strong>{store.delivery}</strong><p>{store.pickup} in {store.location}</p></div>
+              <div><strong>{store.delivery}</strong><p>{store.pickup} in {store.location}</p><Link className={styles.deliveryLink} href="/delivery-returns">Delivery &amp; returns</Link></div>
             </div>
           ) : (
             <div className={styles.unavailableNotice}>

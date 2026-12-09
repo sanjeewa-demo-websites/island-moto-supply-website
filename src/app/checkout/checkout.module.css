@@ -105,3 +105,5 @@
   .choiceCost { max-width: 78px; }
   .confirmationActions > a { width: 100%; }
 }
+
+.policyLink { display: flex; justify-content: center; align-items: center; min-height: 32px; margin-top: 3px; font-size: 13px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

@@ -14,6 +14,7 @@ import type { CheckoutErrors, CheckoutForm, Fulfilment } from "@/lib/checkout/ch
 import { saveReceipt } from "@/lib/checkout/receipt-storage";
 import { submitDemoOrder } from "@/app/checkout/actions";
 import { store } from "@/lib/store";
+import { deliveryPolicy } from "@/lib/support";
 import styles from "@/app/checkout/checkout.module.css";
 
 type TextKey = "name" | "phone" | "email" | "address" | "city" | "notes";
@@ -141,7 +142,7 @@ export function Checkout() {
                 <label className={styles.choice} key={method}>
                   <input type="radio" name="fulfilment" id={`checkout-fulfilment-${method}`} value={method} checked={form.fulfilment === method} onChange={() => chooseFulfilment(method)} />
                   <span><strong>{fulfilments[method]}</strong><small>{method === "delivery" ? "Islandwide · Sample delivery rates" : store.location}</small></span>
-                  <span className={styles.choiceCost}>{method === "pickup" ? "Free" : fee !== null && form.fulfilment === "delivery" ? formatPrice(fee) : "From Rs. 350"}</span>
+                  <span className={styles.choiceCost}>{method === "pickup" ? "Free" : fee !== null && form.fulfilment === "delivery" ? formatPrice(fee) : `From ${formatPrice(deliveryPolicy.localFeeLkr)}`}</span>
                 </label>
               ))}
             </div>
@@ -159,7 +160,7 @@ export function Checkout() {
               <TextField field="city" label="Town / city" maxLength={100} autoComplete="address-level2" placeholder="e.g. Nugegoda" form={form} errors={errors} onChange={update} />
               <TextField field="address" label="Street address" maxLength={250} autoComplete="street-address" placeholder="House number and street" form={form} errors={errors} onChange={update} wide multiline />
               <TextField field="notes" label="Delivery notes" maxLength={300} placeholder="Landmark or delivery instructions" form={form} errors={errors} onChange={update} wide optional />
-              <p className={styles.rateNote}>Sample rates: Colombo and Gampaha {formatPrice(350)}; other districts {formatPrice(550)}.</p>
+              <p className={styles.rateNote}>Sample rates: {deliveryPolicy.localDistricts.join(" and ")} {formatPrice(deliveryPolicy.localFeeLkr)}; other districts {formatPrice(deliveryPolicy.otherFeeLkr)}.</p>
             </div> : <div className={styles.pickupInfo}>
               <strong>{store.name}</strong>
               <p>{store.location}</p>
@@ -200,6 +201,7 @@ export function Checkout() {
           </dl>
           <button type="submit" className={styles.primary} disabled={pending}>{pending ? "Validating order…" : "Place demo order"} <span aria-hidden="true">→</span></button>
           <p className={styles.note}>This is a demonstration only. No payment is collected.</p>
+          <Link className={styles.policyLink} href="/delivery-returns">Delivery &amp; returns</Link>
         </aside>
       </form>
     </>

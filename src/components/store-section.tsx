@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { store } from "@/lib/store";
 import styles from "./store-section.module.css";
 
@@ -29,6 +30,7 @@ export function StoreSection() {
           <span>{store.delivery}</span>
           <span>{store.pickup}</span>
         </div>
+        <Link href="/visit-shop" className={styles.visitLink}>More store information <span aria-hidden="true">→</span></Link>
         <p className={styles.demoNote}>Illustrative store information for this demo.</p>
       </div>
     </section>

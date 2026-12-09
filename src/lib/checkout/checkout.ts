@@ -1,3 +1,4 @@
+import { deliveryPolicy } from "../support";
 import type { Product } from "../catalogue/types";
 import { cartItemKey, cartTotals, resolveCart, CART_MAX_QUANTITY } from "../cart/cart";
 import type { CartItem } from "../cart/cart";
@@ -45,9 +46,9 @@ export function isDistrict(value: string): boolean {
 
 /** Demonstration rates only; replace with the store's actual delivery rules when integrated. */
 export function deliveryFeeLkr(fulfilment: Fulfilment, district: string): number | null {
-  if (fulfilment === "pickup") return 0;
+  if (fulfilment === "pickup") return deliveryPolicy.pickupFeeLkr;
   if (!isDistrict(district)) return null;
-  return district === "Colombo" || district === "Gampaha" ? 350 : 550;
+  return deliveryPolicy.localDistricts.includes(district) ? deliveryPolicy.localFeeLkr : deliveryPolicy.otherFeeLkr;
 }
 
 export function paymentOptions(fulfilment: Fulfilment): PaymentMethod[] {

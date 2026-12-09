@@ -94,3 +94,6 @@
     padding: 24px;
   }
 }
+
+.visitLink { color: var(--accent); font-size: 14px; font-weight: 650; display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; min-height: 44px; }
+.visitLink:hover { text-decoration: underline; }

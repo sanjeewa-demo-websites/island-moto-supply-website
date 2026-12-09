@@ -76,7 +76,7 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
             </Link>
           ))}
           <Link href="/offers" onNavigate={() => closePanel()}>Offers</Link>
-          <Link href="/#store-info" onNavigate={() => closePanel()}>Visit shop</Link>
+          <Link href="/visit-shop" onNavigate={() => closePanel()}>Visit shop</Link>
         </nav>
         <div className={styles.actions}>
           <button
@@ -123,7 +123,8 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
             </Link>
           ))}
           <Link href="/offers" onNavigate={() => closePanel()}>Offers <span aria-hidden="true">→</span></Link>
-          <Link href="/#store-info" onNavigate={() => closePanel()}>Visit shop <span aria-hidden="true">→</span></Link>
+          <Link href="/visit-shop" onNavigate={() => closePanel()}>Visit shop <span aria-hidden="true">→</span></Link>
+          <Link href="/contact" onNavigate={() => closePanel()}>Contact us <span aria-hidden="true">→</span></Link>
         </nav>
       </div>
       <div id="site-search" className={styles.searchPanel} hidden={panel !== "search"}>

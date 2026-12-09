@@ -120,3 +120,13 @@ export function addCartItem(catalogue: Product[], items: CartItem[], item: CartI
 export function removeCartItem(items: CartItem[], item: Pick<CartItem, "productId" | "sku">): CartItem[] {
   return items.filter((entry) => !sameCartItem(entry, item));
 }
+
+
+/** Remove only the submitted quantities, retaining items added while checkout was in progress. */
+export function consumeCartItems(items: CartItem[], submitted: CartItem[]): CartItem[] {
+  const quantities = new Map(submitted.map((item) => [cartItemKey(item), item.quantity]));
+  return items.flatMap((item) => {
+    const quantity = item.quantity - (quantities.get(cartItemKey(item)) ?? 0);
+    return quantity > 0 ? [{ ...item, quantity }] : [];
+  });
+}

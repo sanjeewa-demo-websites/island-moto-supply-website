@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import type { Product } from "@/lib/catalogue/types";
-import { addCartItem, cartTotals, readCart, removeCartItem, resolveCart, setCartQuantity } from "@/lib/cart/cart";
+import { addCartItem, cartTotals, consumeCartItems, readCart, removeCartItem, resolveCart, setCartQuantity } from "@/lib/cart/cart";
 import type { CartChange, CartItem, CartLine } from "@/lib/cart/cart";
 import { getCartSnapshot, getServerCartSnapshot, subscribeToCart, writeCart } from "@/lib/cart/storage";
 
@@ -15,6 +15,7 @@ interface CartContextValue {
   addItem: (item: CartItem) => string | undefined;
   setQuantity: (item: CartItem) => string | undefined;
   removeItem: (item: Pick<CartItem, "productId" | "sku">) => void;
+  completeOrder: (items: CartItem[]) => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -39,6 +40,7 @@ export function CartProvider({ catalogue, children }: { catalogue: Product[]; ch
       addItem: (item) => change((items) => addCartItem(catalogue, items, item)),
       setQuantity: (item) => change((items) => setCartQuantity(catalogue, items, item)),
       removeItem: (item) => change((items) => ({ items: removeCartItem(items, item) })),
+      completeOrder: (submitted) => change((items) => ({ items: consumeCartItems(items, submitted) })),
     };
   }, [catalogue, snapshot]);
 

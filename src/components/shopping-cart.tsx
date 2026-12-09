@@ -96,8 +96,10 @@ export function ShoppingCart() {
             <div><dt>Delivery</dt><dd>Calculated at checkout</dd></div>
             <div className={styles.grandTotal}><dt>Estimated total</dt><dd>{formatPrice(totals.subtotalLkr)}</dd></div>
           </dl>
-          <button type="button" className={styles.checkout} disabled>Proceed to checkout <span aria-hidden="true">→</span></button>
-          <p className={styles.note}>Checkout will be available in the next demo stage. No payment is taken.</p>
+          {totals.hasIssues
+            ? <button type="button" className={styles.checkout} disabled>Proceed to checkout <span aria-hidden="true">→</span></button>
+            : <Link href="/checkout" className={styles.checkout}>Proceed to checkout <span aria-hidden="true">→</span></Link>}
+          <p className={styles.note}>{totals.hasIssues ? "Resolve unavailable items before checkout." : "Demo checkout · No actual payment is taken."}</p>
           <div className={styles.delivery}>
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h12v12H3zM15 9h4l2 3v5h-6M3 17h2m5 0h5"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/></svg>
             <div><strong>Islandwide delivery</strong><p>Store pickup also available.</p></div>

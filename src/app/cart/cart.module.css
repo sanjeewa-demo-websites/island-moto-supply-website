@@ -43,6 +43,7 @@
 .grandTotal dt, .grandTotal dd { color: var(--ink); font-weight: 740; }
 .checkout, .primaryLink { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 11px 15px; min-height: 48px; border-radius: var(--radius); background: var(--accent); color: var(--white); font-size: 15px; font-weight: 700; }
 .checkout { width: 100%; border: 1px solid var(--border); }
+.checkout:hover:not(:disabled) { background: var(--accent-hover); }
 .checkout:disabled { background: #e2e2dd; color: #585a55; cursor: not-allowed; }
 .primaryLink { display: inline-flex; margin-top: 21px; }
 .primaryLink:hover { background: var(--accent-hover); }

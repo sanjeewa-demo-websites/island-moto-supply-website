@@ -1,0 +1,46 @@
+import Image from "next/image";
+import { displayVariant, displayVariants, formatPrice, isDiscounted, isInStock, sellingPrice } from "@/lib/catalogue/pricing";
+import type { Product } from "@/lib/catalogue/types";
+import styles from "./product-card.module.css";
+
+interface ProductCardProps {
+  product: Product;
+  categoryName: string;
+  onSelect: (product: Product, sku: string) => void;
+  offersOnly?: boolean;
+}
+
+export function ProductCard({ product, categoryName, onSelect, offersOnly = false }: ProductCardProps) {
+  const variant = displayVariant(product, offersOnly);
+  const available = isInStock(product);
+  const discounted = isDiscounted(variant);
+  const price = sellingPrice(variant);
+  const hasPriceRange = displayVariants(product, offersOnly).some((option) => sellingPrice(option) !== price);
+  const photo = variant.image ?? product.images[0];
+  const savings = discounted ? Math.round((1 - price / variant.regularPriceLkr) * 100) : 0;
+
+  return (
+    <article className={styles.card}>
+      <button className={styles.productButton} onClick={() => onSelect(product, variant.sku)} type="button" aria-haspopup="dialog" aria-label={`View details for ${product.name}`}>
+        <span className={styles.imageFrame}>
+          {photo && <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 600px) 46vw, (max-width: 900px) 44vw, 23vw" />}
+          {discounted && <span className={styles.discount}>Save {savings}%</span>}
+        </span>
+        <span className={styles.content}>
+          <span className={styles.category}>{categoryName}</span>
+          <span className={styles.name}>{product.name}</span>
+          <span className={styles.prices}>
+            <span className={styles.price}>{hasPriceRange && <small>From</small>}{formatPrice(price)}</span>
+            {discounted && <s>{formatPrice(variant.regularPriceLkr)}</s>}
+          </span>
+          <span className={styles.bottom}>
+            <span className={available ? styles.available : styles.unavailable}>
+              {available ? "In stock" : "Out of stock"}
+            </span>
+            <span className={styles.arrow} aria-hidden="true">→</span>
+          </span>
+        </span>
+      </button>
+    </article>
+  );
+}

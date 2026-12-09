@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { Brand } from "./brand";
+import type { Category } from "@/lib/catalogue/types";
+import { store } from "@/lib/store";
+import styles from "./site-footer.module.css";
+
+export function SiteFooter({ categories }: { categories: Category[] }) {
+  return (
+    <footer className={styles.footer}>
+      <div className="container">
+        <div className={styles.columns}>
+          <div className={styles.brandColumn}>
+            <Brand />
+            <p>Motorcycle helmets, riding gear and accessories for everyday riders in Sri Lanka.</p>
+          </div>
+          <div>
+            <h2>Shop</h2>
+            <ul>
+              {categories.map((category) => (
+                <li key={category.slug}><Link href={`/#${category.slug}`}>{category.name}</Link></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2>Explore</h2>
+            <ul>
+              <li><Link href="/#featured-products">Featured products</Link></li>
+              <li><Link href="/#offers">Current offers</Link></li>
+              <li><Link href="/#store-info">Visit the shop</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Store</h2>
+            <p>{store.location}</p>
+            <p>Islandwide delivery and store pickup</p>
+          </div>
+        </div>
+        <div className={styles.bottom}>
+          <span>© Island Moto Supply.</span>
+          <span>Demo storefront · Sample product information</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

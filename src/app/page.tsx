@@ -1,5 +1,8 @@
 import Image from "next/image";
 import { categories } from "@/lib/catalogue/categories";
+import { products } from "@/lib/catalogue/products";
+import { HomeCatalogue } from "@/components/home-catalogue";
+import { StoreSection } from "@/components/store-section";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -31,20 +34,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className={`container ${styles.categories}`} id="categories" aria-labelledby="category-title">
-        <div className={styles.sectionHeading}>
-          <h2 id="category-title">Shop by category</h2>
-          <p>Everything for you and your motorcycle.</p>
-        </div>
-        <div className={styles.categoryGrid}>
-          {categories.map((category) => (
-            <article className={styles.category} id={category.slug} key={category.slug}>
-              <h3>{category.name}</h3>
-              <p>{category.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <HomeCatalogue categories={categories} products={products} />
+      <StoreSection />
     </main>
   );
 }

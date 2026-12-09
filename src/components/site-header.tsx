@@ -54,6 +54,8 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
               {category.navigationLabel}
             </Link>
           ))}
+          <Link href="/#offers" onClick={closePanel}>Offers</Link>
+          <Link href="/#store-info" onClick={closePanel}>Visit shop</Link>
         </nav>
         <div className={styles.actions}>
           <button
@@ -86,6 +88,8 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
               {category.navigationLabel} <span aria-hidden="true">→</span>
             </Link>
           ))}
+          <Link href="/#offers" onClick={closePanel}>Offers <span aria-hidden="true">→</span></Link>
+          <Link href="/#store-info" onClick={closePanel}>Visit shop <span aria-hidden="true">→</span></Link>
         </nav>
       </div>
       <div id="category-search" className={styles.searchPanel} hidden={panel !== "search"}>

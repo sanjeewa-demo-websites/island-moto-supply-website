@@ -1,0 +1,169 @@
+.dialog {
+  width: min(850px, calc(100% - 30px));
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: auto;
+  color: var(--ink);
+  background: var(--white);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.close {
+  z-index: 1;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+}
+
+.photo {
+  position: relative;
+  align-self: start;
+  aspect-ratio: 1;
+  background: var(--surface);
+}
+
+.photo img {
+  object-fit: contain;
+}
+
+.content {
+  padding: 52px 30px 30px;
+  display: grid;
+  gap: 15px;
+}
+
+.content h2 {
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.content p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.price strong {
+  font-size: 23px;
+}
+
+.price s {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.options {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.options select {
+  width: 100%;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 11px;
+  background: var(--white);
+}
+
+.availability {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.availability span {
+  color: var(--muted);
+}
+
+.inStock {
+  color: #376a47;
+}
+
+.outOfStock {
+  color: #8b4d2b;
+}
+
+.specifications {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+
+.specifications div {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  padding: 9px 0;
+  font-size: 13px;
+}
+
+.specifications dt {
+  font-weight: 600;
+}
+
+.specifications dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.compatibility {
+  padding: 9px 12px;
+  background: var(--surface);
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo {
+    aspect-ratio: 5 / 4;
+  }
+
+  .content {
+    padding: 22px;
+  }
+
+  .content h2 {
+    font-size: 24px;
+  }
+}

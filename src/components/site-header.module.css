@@ -83,7 +83,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(18px, 2.5vw, 34px);
+  gap: clamp(15px, 1.8vw, 25px);
   font-size: 14px;
   font-weight: 600;
 }
@@ -238,7 +238,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 1030px) {
+@media (max-width: 1120px) {
   .desktopNav {
     display: none;
   }

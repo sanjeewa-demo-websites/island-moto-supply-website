@@ -4,6 +4,7 @@ export interface Category {
   navigationLabel: string;
   description: string;
   subcategories: string[];
+  image: ProductImage;
 }
 
 export interface ProductImage {

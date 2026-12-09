@@ -1,0 +1,96 @@
+.section {
+  margin-block: 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.photo {
+  position: relative;
+  min-height: 440px;
+  background: #d6d1c5;
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+.content {
+  padding: clamp(28px, 4.5vw, 62px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+
+.content h2 {
+  font-size: clamp(30px, 3.45vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+}
+
+.content p,
+.details dl {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.details {
+  display: grid;
+  gap: 15px;
+  padding-block: 15px;
+  border-block: 1px solid var(--border);
+}
+
+.details h3 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.details dl {
+  margin: 0;
+}
+
+.details dl div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  justify-content: space-between;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.fulfilment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 15px;
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.content .demoNote {
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: 42px;
+  }
+
+  .photo {
+    min-height: 0;
+    aspect-ratio: 3 / 2;
+  }
+
+  .content {
+    padding: 24px;
+  }
+}

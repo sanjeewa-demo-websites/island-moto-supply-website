@@ -20,7 +20,9 @@ export function ProductDialog({ product, initialSku, onClose }: { product: Produ
 
   return (
     <dialog ref={dialogRef} className={styles.dialog} onClose={onClose} aria-labelledby="quick-view-title">
-      <button className={styles.close} type="button" onClick={() => dialogRef.current?.close()} aria-label="Close product details">×</button>
+      <div className={styles.closeBar}>
+        <button className={styles.close} type="button" onClick={() => dialogRef.current?.close()} aria-label="Close product details">×</button>
+      </div>
       <div className={styles.grid}>
         <div className={styles.photo}>
           {photo && <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 700px) 85vw, 350px" />}

@@ -4,7 +4,7 @@ import styles from "./store-section.module.css";
 
 export function StoreSection() {
   return (
-    <section id="store-info" className={`container ${styles.section}`} aria-labelledby="store-title">
+    <section id="store-info" tabIndex={-1} className={`container ${styles.section}`} aria-labelledby="store-title">
       <div className={styles.photo}>
         <Image src={store.image.src} alt={store.image.alt} fill sizes="(max-width: 760px) 100vw, 50vw" />
       </div>

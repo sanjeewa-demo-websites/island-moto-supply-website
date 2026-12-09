@@ -140,7 +140,7 @@
   .category,
   .available,
   .unavailable {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .name {
@@ -156,7 +156,7 @@
     top: 8px;
     left: 8px;
     padding: 4px 6px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .bottom {

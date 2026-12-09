@@ -5,6 +5,7 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: auto;
+  overscroll-behavior: contain;
   color: var(--ink);
   background: var(--white);
 }
@@ -13,8 +14,14 @@
   background: rgb(0 0 0 / 55%);
 }
 
-.close {
+.closeBar {
+  position: sticky;
+  top: 0;
+  height: 0;
   z-index: 1;
+}
+
+.close {
   position: absolute;
   right: 10px;
   top: 10px;
@@ -93,6 +100,7 @@
 
 .options select {
   width: 100%;
+  min-width: 0;
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 3px;
@@ -129,7 +137,7 @@
 
 .specifications div {
   display: grid;
-  grid-template-columns: 1fr 1.3fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   gap: 10px;
   border-bottom: 1px solid var(--border);
   padding: 9px 0;
@@ -142,6 +150,7 @@
 
 .specifications dd {
   margin: 0;
+  overflow-wrap: anywhere;
   color: var(--muted);
 }
 

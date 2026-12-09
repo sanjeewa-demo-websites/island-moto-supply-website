@@ -21,9 +21,10 @@ export function ProductCard({ product, categoryName, onSelect, offersOnly = fals
 
   return (
     <article className={styles.card}>
-      <button className={styles.productButton} onClick={() => onSelect(product, variant.sku)} type="button" aria-haspopup="dialog" aria-label={`View details for ${product.name}`}>
+      <button className={styles.productButton} onClick={() => onSelect(product, variant.sku)} type="button" aria-haspopup="dialog">
+        <span className="srOnly">View details for </span>
         <span className={styles.imageFrame}>
-          {photo && <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 600px) 46vw, (max-width: 900px) 44vw, 23vw" />}
+          {photo && <Image src={photo.src} alt="" fill sizes="(max-width: 1050px) 46vw, (max-width: 1400px) 23vw, 317px" />}
           {discounted && <span className={styles.discount}>Save {savings}%</span>}
         </span>
         <span className={styles.content}>

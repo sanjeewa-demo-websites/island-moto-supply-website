@@ -136,7 +136,7 @@
 
   .heroPhoto {
     min-height: 0;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
   }
 }
 
@@ -150,7 +150,7 @@
   }
 
   .heroCategory {
-    font-size: 10px;
+    font-size: 11px;
     margin-bottom: 15px;
   }
 

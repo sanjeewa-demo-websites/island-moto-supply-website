@@ -40,7 +40,13 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 9px;
+  gap: 2px;
+}
+
+.columns li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
 }
 
 .columns li a:hover {

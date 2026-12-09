@@ -7,7 +7,7 @@ import styles from "./page.module.css";
 
 export default function Home() {
   return (
-    <main id="main-content">
+    <main id="main-content" tabIndex={-1}>
       <section className={`container ${styles.hero}`} aria-labelledby="hero-title">
         <div className={styles.heroContent}>
           <p className={styles.heroCategory}>Motorcycle gear &amp; accessories</p>
@@ -20,7 +20,7 @@ export default function Home() {
             <a className={styles.primaryButton} href="#categories">
               Shop by category <span aria-hidden="true">→</span>
             </a>
-            <a className={styles.secondaryButton} href="#bike-accessories">Explore accessories</a>
+            <a className={styles.secondaryButton} href="#shop-bike-accessories">Explore accessories</a>
           </div>
         </div>
         <div className={styles.heroPhoto}>

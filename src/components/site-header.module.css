@@ -229,7 +229,8 @@
 }
 
 .closeSearch {
-  margin-top: 16px;
+  margin-top: 12px;
+  min-height: 44px;
   border: 0;
   padding: 8px 0;
   color: var(--accent);

@@ -18,7 +18,7 @@ While the production server is running, open a second terminal and run:
 npm run test:smoke -- http://localhost:3000
 ```
 
-Use the actual URL if the demo is hosted elsewhere. This smoke check is deliberately for the default **non-indexable demo** using the local seed catalogue. It checks the HTTP responses and unique metadata of all published product and public page routes, non-indexed transaction pages, not-found routes, robots and sitemap rules, every catalog/store image and a representative optimized image. It uses the existing TypeScript compiler and Node.js built-ins, with no added runtime dependencies.
+Use the actual URL if the demo is hosted elsewhere. This smoke check verifies the stable five-link header with no global search as well. It is deliberately for the default **non-indexable demo** using the local seed catalogue. It checks the HTTP responses and unique metadata of all published product and public page routes, non-indexed transaction pages, not-found routes, robots and sitemap rules, every catalog/store image and a representative optimized image. It uses the existing TypeScript compiler and Node.js built-ins, with no added runtime dependencies.
 
 ## Browser audit
 
@@ -30,16 +30,20 @@ The production build was exercised with Chromium automation and axe-core WCAG A/
 
 The matrix covers all 16 public routes, the three transaction routes (empty/direct-access states), the two not-found states, and populated cart and checkout states: 460 page/viewport combinations. Automated accessibility and image-decode checks run at 320, 390, 820 and 1440 pixels for each state (92 scans). Additional regression tests exercise:
 
-- Homepage/category navigation, header search and mobile menu, skip link, catalogue filters, sort and deep-link/history behavior, invalid filters and empty results.
+- Homepage/category navigation, stable page navigation, shop search and mobile menu, skip link, catalogue filters, sort and deep-link/history behavior, invalid filters and empty results.
 - All eight product pages, related products, zoom, option changes and unavailable options.
 - Multi-variant cart, quantity limits, discounted totals, refresh and cross-tab storage synchronization, stale/tampered cart entries and blocked browser storage.
 - Invalid checkout input, delivery and pickup flows, district fees, confirmation and receipt state; no order or payment is sent.
 - Contact validation, demo submission/reset, FAQ and policy navigation, consistency of delivery fees.
 - Internal navigation, metadata, indexing behavior and expected error recovery.
 
-Also run `npm run dev` and navigate through Home → Explore accessories → Handlebar Phone Mount → cart → checkout → Home → search for “chain care” → Motorcycle Chain Care Kit, with reduced motion disabled. Confirm the product titles and purchase controls load, and check the browser console and dev server for the instant-shell URL-data diagnostic and missing smooth-scroll attribute warning. The product loading boundary must be outside the route-specific `params` read; keep Cache Components and partial prefetching enabled.
+Also run `npm run dev` and navigate through Home → Browse categories → Bike accessories → Handlebar Phone Mount → cart → checkout → Home → Shop now → catalogue search for “chain care” → Motorcycle Chain Care Kit, with reduced motion disabled. Confirm the product titles and purchase controls load, and check the browser console and dev server for the instant-shell URL-data diagnostic and missing smooth-scroll attribute warning. The product loading boundary must be outside the route-specific `params` read; keep Cache Components and partial prefetching enabled.
 
 Automated WCAG checks are not a claim of formal accessibility conformance. Physical-device and cross-engine Safari/Firefox testing and hosted field performance measurements remain appropriate before a merchant launch.
+
+## Chat 11 navigation and homepage
+
+The header uses the same five stable page links on desktop and mobile: Home, Shop, Offers, About us and Contact. All category discovery remains on the homepage and catalogue. The active route is read within a Suspense boundary, so unknown product routes can still render the navigation shell. Check the menu breakpoint (960/961px), Escape and focus restoration, viewport changes, active-page highlighting, Shop search and the cart badge. The hero is independently constrained to 1840px and retains a stacked layout on small screens. Verify the wider image at 1440–1920px, button wrapping on small phones and the three shopping-information links.
 
 ## Performance refinements
 

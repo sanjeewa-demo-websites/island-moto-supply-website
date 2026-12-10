@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <a className="skipLink" href="#main-content">Skip to content</a>
         <CartProvider catalogue={products}>
-          <SiteHeader categories={categories} />
+          <SiteHeader />
           <main id="main-content" tabIndex={-1}>{children}</main>
           <SiteFooter categories={categories} store={store} />
         </CartProvider>

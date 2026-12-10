@@ -4,7 +4,7 @@ This is a design and implementation handoff, not an installed CMS. The storefron
 
 ## Existing integration boundary
 
-`src/lib/storefront.ts` implements the server-only `StorefrontRepository` contract with local seed data. `getCatalogue()` and `getStorefrontSettings()` validate and project the public fields before consumers receive them. The homepage, navigation, catalogue, offers, product detail, sitemap, cart context, checkout action, support pages and shop information use these functions. Pricing, filters, validation and cart operations are independent of the data source. No CMS SDK or credentials belong in client bundles.
+`src/lib/storefront.ts` implements the server-only `StorefrontRepository` contract with local seed data. `getCatalogue()` and `getStorefrontSettings()` validate and project the public fields before consumers receive them. The homepage, category links, catalogue, offers, product detail, sitemap, cart context, checkout action, support pages and shop information use these functions. The main header intentionally uses stable page routes, independent of merchant-defined categories. Pricing, filters, validation and cart operations are independent of the data source. No CMS SDK or credentials belong in client bundles.
 
 ## Proposed data model
 

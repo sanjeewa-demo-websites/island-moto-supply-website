@@ -19,11 +19,15 @@
 }
 
 .navigation {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 36px;
-  min-height: 90px;
+  gap: 24px;
+  min-height: 82px;
+}
+
+.navigation > .brand {
+  justify-self: start;
 }
 
 .brand {
@@ -83,26 +87,42 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(15px, 1.8vw, 25px);
-  font-size: 14px;
+  gap: clamp(20px, 2.4vw, 34px);
+  font-size: 15px;
   font-weight: 600;
 }
 
 .desktopNav a {
+  position: relative;
   white-space: nowrap;
   color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding-block: 12px;
 }
 
 .desktopNav a:hover,
-.desktopNav .shopLink {
+.desktopNav a[aria-current],
+.mobilePanel a:hover,
+.mobilePanel a[aria-current] {
   color: var(--accent);
+}
+
+.desktopNav a[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  inset-inline: 0;
+  height: 2px;
+  background: currentColor;
 }
 
 .actions {
   display: flex;
   gap: 8px;
   align-items: center;
+  justify-self: end;
   flex-shrink: 0;
 }
 
@@ -122,28 +142,6 @@
 .iconButton[aria-expanded="true"] {
   border-color: var(--accent);
   color: var(--accent);
-}
-
-.searchIcon {
-  width: 17px;
-  height: 17px;
-  border: 1.8px solid currentColor;
-  border-radius: 50%;
-  position: relative;
-  margin-right: 3px;
-  margin-bottom: 3px;
-}
-
-.searchIcon::after {
-  content: "";
-  position: absolute;
-  width: 8px;
-  height: 1.8px;
-  background: currentColor;
-  transform: rotate(45deg);
-  transform-origin: left center;
-  right: -7px;
-  bottom: 0;
 }
 
 .menuButton {
@@ -181,65 +179,22 @@
   display: none;
 }
 
-.searchPanel {
-  padding-block: 22px;
-  border-top: 1px solid var(--border);
-}
-
-.searchPanel label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.searchPanel input {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 14px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-}
-
-.searchResults {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 24px;
-  margin-top: 12px;
-}
-
-.searchResults a,
 .mobilePanel a {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
   padding-block: 13px;
+  min-height: 48px;
   border-bottom: 1px solid var(--border);
-}
-
-.searchResults a:hover,
-.mobilePanel a:hover {
-  color: var(--accent);
-}
-
-.searchResults p {
-  color: var(--muted);
-}
-
-.closeSearch {
-  margin-top: 12px;
-  min-height: 44px;
-  border: 0;
-  padding: 8px 0;
-  color: var(--accent);
-  background: transparent;
   font-weight: 600;
-  cursor: pointer;
 }
 
-@media (max-width: 1200px) {
+.mobilePanel a:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 960px) {
   .desktopNav {
     display: none;
   }
@@ -251,11 +206,12 @@
   .mobilePanel:not([hidden]) {
     display: block;
     border-top: 1px solid var(--border);
-    padding: 6px 0 14px;
+    padding: 6px 0 10px;
   }
 
   .navigation {
-    min-height: 78px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 76px;
   }
 }
 
@@ -269,7 +225,7 @@
   }
 
   .navigation {
-    min-height: 70px;
+    min-height: 68px;
     gap: 10px;
   }
 
@@ -289,42 +245,7 @@
   .actions {
     gap: 6px;
   }
-
-  .searchResults {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
-
-.searchForm {
-  display: flex;
-  gap: 9px;
-}
-
-.searchForm input {
-  flex: 1;
-  min-width: 0;
-}
-
-.searchSubmit {
-  background: var(--accent);
-  color: var(--white);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  min-height: 44px;
-  padding: 10px 18px;
-  font-size: 14px;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.searchSubmit:hover {
-  background: var(--accent-hover);
-}
-
-@media (max-width: 600px) {
-  .searchSubmit { padding-inline: 13px; }
-}
-
 
 .cartButton { position: relative; }
 .cartCount {

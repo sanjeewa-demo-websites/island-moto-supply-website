@@ -1,63 +1,79 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { shopHref } from "@/lib/catalogue/shop-filters";
-import { useEffect, useRef, useState } from "react";
-import type { Category } from "@/lib/catalogue/types";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Brand } from "./brand";
 import { useCart } from "./cart-provider";
 import styles from "./site-header.module.css";
 
-interface SiteHeaderProps {
-  categories: Category[];
+const navigationLinks = [
+  { href: "/", label: "Home" },
+  { href: "/shop", label: "Shop" },
+  { href: "/offers", label: "Offers" },
+  { href: "/about", label: "About us" },
+  { href: "/contact", label: "Contact" },
+] as const;
+
+interface NavigationLinksProps {
+  mobile?: boolean;
+  onNavigate: () => void;
 }
 
-export function SiteHeader({ categories }: SiteHeaderProps) {
-  const router = useRouter();
+function NavigationLinks({ mobile, onNavigate, pathname }: NavigationLinksProps & { pathname?: string }) {
+  return navigationLinks.map(({ href, label }) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={pathname === href ? "page" : href === "/shop" && pathname?.startsWith("/shop/") ? "location" : undefined}
+      onNavigate={onNavigate}
+    >
+      {label}{mobile && <span aria-hidden="true">→</span>}
+    </Link>
+  ));
+}
+
+// Route data is read only inside the boundary; the navigation itself remains
+// available in the prefetched shell, including for newly published products.
+function ActiveNavigationLinks(props: NavigationLinksProps) {
+  const pathname = usePathname();
+  return <NavigationLinks {...props} pathname={pathname} />;
+}
+
+function PageLinks(props: NavigationLinksProps) {
+  return (
+    <Suspense fallback={<NavigationLinks {...props} />}>
+      <ActiveNavigationLinks {...props} />
+    </Suspense>
+  );
+}
+
+export function SiteHeader() {
   const { totals, ready } = useCart();
   const itemCount = ready ? totals.itemCount : 0;
-  const [panel, setPanel] = useState<"menu" | "search" | null>(null);
-  const [query, setQuery] = useState("");
-  const searchToggle = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
-  const searchInput = useRef<HTMLInputElement>(null);
 
+  // Discard an open mobile menu when moving to the desktop layout.
   useEffect(() => {
-    if (panel === "search") searchInput.current?.focus();
-  }, [panel]);
-
-  const searchTerm = query.trim().toLowerCase();
-  const matches = categories.filter((category) =>
-    [category.name, category.description, ...category.subcategories]
-      .join(" ")
-      .toLowerCase()
-      .includes(searchTerm),
-  );
-
-  function closePanel(restoreFocus = false) {
-    if (restoreFocus) {
-      if (panel === "search") searchToggle.current?.focus();
-      if (panel === "menu") menuToggle.current?.focus();
+    const desktop = window.matchMedia("(min-width: 961px)");
+    function handleChange(event: MediaQueryListEvent) {
+      if (event.matches) setMenuOpen(false);
     }
-    setPanel(null);
-    setQuery("");
-  }
+    desktop.addEventListener("change", handleChange);
+    return () => desktop.removeEventListener("change", handleChange);
+  }, []);
 
-  function togglePanel(nextPanel: "menu" | "search") {
-    if (panel === nextPanel) {
-      closePanel(true);
-    } else {
-      setPanel(nextPanel);
-      setQuery("");
-    }
+  function closeMenu(restoreFocus = false) {
+    if (restoreFocus) menuToggle.current?.focus();
+    setMenuOpen(false);
   }
 
   return (
     <header id="top" className={styles.header} onKeyDown={(event) => {
-      if (event.key === "Escape" && panel) {
+      if (event.key === "Escape" && menuOpen) {
         event.preventDefault();
-        closePanel(true);
+        closeMenu(true);
       }
     }}>
       <div className={styles.announcement}>
@@ -67,34 +83,16 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
         </div>
       </div>
       <div className={`container ${styles.navigation}`}>
-        <Brand onNavigate={() => closePanel()} />
+        <Brand onNavigate={() => closeMenu()} />
         <nav className={styles.desktopNav} aria-label="Main navigation">
-          <Link className={styles.shopLink} href="/shop" onNavigate={() => closePanel()}>Shop all</Link>
-          {categories.map((category) => (
-            <Link key={category.slug} href={shopHref({ category: category.slug })} onNavigate={() => closePanel()}>
-              {category.navigationLabel}
-            </Link>
-          ))}
-          <Link href="/offers" onNavigate={() => closePanel()}>Offers</Link>
-          <Link href="/visit-shop" onNavigate={() => closePanel()}>Visit shop</Link>
+          <PageLinks onNavigate={() => closeMenu()} />
         </nav>
         <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.iconButton}
-            ref={searchToggle}
-            aria-label="Search products"
-            aria-expanded={panel === "search"}
-            aria-controls="site-search"
-            onClick={() => togglePanel("search")}
-          >
-            <span className={styles.searchIcon} aria-hidden="true" />
-          </button>
           <Link
             className={`${styles.iconButton} ${styles.cartButton}`}
             href="/cart"
             aria-label={`Shopping cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
-            onNavigate={() => closePanel()}
+            onNavigate={() => closeMenu()}
           >
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 3h2l2.4 12h11.8l2-8H6" /><circle cx="9" cy="20" r="1.2" /><circle cx="18" cy="20" r="1.2" />
@@ -105,60 +103,19 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
             type="button"
             className={`${styles.iconButton} ${styles.menuButton}`}
             ref={menuToggle}
-            aria-label={panel === "menu" ? "Close menu" : "Open menu"}
-            aria-expanded={panel === "menu"}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
-            onClick={() => togglePanel("menu")}
+            onClick={() => setMenuOpen(!menuOpen)}
           >
-            <span className={styles.menuIcon} data-open={panel === "menu"} aria-hidden="true"><span/><span/><span/></span>
+            <span className={styles.menuIcon} data-open={menuOpen} aria-hidden="true"><span/><span/><span/></span>
           </button>
         </div>
       </div>
-      <div id="mobile-navigation" className={styles.mobilePanel} hidden={panel !== "menu"}>
+      <div id="mobile-navigation" className={styles.mobilePanel} hidden={!menuOpen}>
         <nav className="container" aria-label="Mobile navigation">
-          <Link href="/shop" onNavigate={() => closePanel()}>Shop all <span aria-hidden="true">→</span></Link>
-          {categories.map((category) => (
-            <Link key={category.slug} href={shopHref({ category: category.slug })} onNavigate={() => closePanel()}>
-              {category.navigationLabel} <span aria-hidden="true">→</span>
-            </Link>
-          ))}
-          <Link href="/offers" onNavigate={() => closePanel()}>Offers <span aria-hidden="true">→</span></Link>
-          <Link href="/visit-shop" onNavigate={() => closePanel()}>Visit shop <span aria-hidden="true">→</span></Link>
-          <Link href="/contact" onNavigate={() => closePanel()}>Contact us <span aria-hidden="true">→</span></Link>
+          <PageLinks mobile onNavigate={() => closeMenu()} />
         </nav>
-      </div>
-      <div id="site-search" className={styles.searchPanel} hidden={panel !== "search"}>
-        <div className="container">
-          <label htmlFor="site-query">Search products</label>
-          {panel === "search" && (
-            <>
-              <form className={styles.searchForm} role="search" aria-label="Site search" onSubmit={(event) => {
-                event.preventDefault();
-                router.push(shopHref({ q: query.trim() }));
-                closePanel();
-              }}>
-                <input
-                  id="site-query"
-                  ref={searchInput}
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search products…"
-                  maxLength={100}
-                />
-                <button className={styles.searchSubmit} type="submit">Search</button>
-              </form>
-              {matches.length > 0 && <div className={styles.searchResults} aria-label="Matching categories">
-                {matches.map((category) => (
-                  <Link key={category.slug} href={shopHref({ category: category.slug })} onNavigate={() => closePanel()}>
-                    {category.name} <span aria-hidden="true">→</span>
-                  </Link>
-                ))}
-              </div>}
-              <button className={styles.closeSearch} type="button" onClick={() => closePanel(true)}>Close search</button>
-            </>
-          )}
-        </div>
       </div>
     </header>
   );

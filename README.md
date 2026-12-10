@@ -24,6 +24,8 @@ With the default non-indexable demo running, use a second terminal to run `npm r
 
 The app requires a Next.js server runtime for its server actions; it is not a static HTML export.
 
+The Chat 16 portfolio release review is recorded in [the QA and release handoff](docs/qa.md#chat-16--portfolio-demo-release-review-2026-12-10). The locally tested storefront is feature-complete as a demo; validate the chosen hosting environment before publishing, and keep indexing disabled for the fictional store.
+
 ## SEO and deployment
 
 Copy `.env.example` to `.env.local` as needed. Leave `SITE_URL` blank for local development. When deployed, set it to the actual public HTTPS origin (without any path). Configure `SITE_INDEXABLE=true` only after reviewing the content and deciding to let search engines index that deployment. The default is **noindex**, which is appropriate for this demo. Rebuild after changing these settings; pages are prerendered.

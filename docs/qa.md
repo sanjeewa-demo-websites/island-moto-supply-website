@@ -115,3 +115,52 @@ The storefront uses CSS-first, interaction-driven motion rather than general pag
 - With `prefers-reduced-motion: reduce`, all transition durations are zero, decorative animations and hover transforms are disabled, and scrolling is immediate. All controls remain functional, including the user-requested image zoom (instant). Check switching the preference while a disclosure is open, and verify reduced motion while a server response is pending.
 - Test both motion preferences, keyboard navigation, touch emulation, repeated successful cart additions, invalid forms, delayed checkout/contact responses, duplicate-submit prevention and focus after validation/confirmation/reset. No real order or enquiry is sent.
 - Final production verification: all 1,026 layout checks across 38 viewport sizes and 27 route/transaction states, and all 135 automated axe/image checks passed. Desktop hover/focus, repeated cart feedback, gallery zoom, mobile menu/filter/FAQ behavior, delayed form submissions and focus recovery passed with normal and reduced motion. Touch-only emulation and a live reduced-motion preference change passed. Unit tests (12/12), lint, production build, smoke checks and the preceding shopping/support browser journeys also passed. The previously documented Next.js prefetch CSS warning remains nonblocking. Physical devices and additional browser engines still require separate testing.
+
+## Chat 16 — portfolio demo release review (2026-12-10)
+
+**Disposition:** the storefront is feature-complete for the agreed portfolio demonstration and passed the local production release review. No further visual or commerce-code changes were needed in this pass. This is not certification of a live retail system or a deployed host.
+
+### Verified against the final storefront
+
+| Check | Result |
+| --- | --- |
+| Reproducible install | A fresh checkout of the tracked files installed with `npm ci` using the committed lockfile (Node.js 24.22.3). |
+| Static checks and production build | ESLint, all 12 commerce tests, and Next.js production build passed on the working copy and fresh install. |
+| Dependency audit | `npm audit` reported zero known vulnerabilities at the time of the audit. This is not a comprehensive security assessment or a guarantee against future advisories. |
+| Routes, assets and indexing smoke test | 16 public routes, three transaction routes, two error routes and 14 image assets passed. |
+| Responsive layout and image/accessibility audit | 1,026 checks across 38 CSS viewport sizes (320–2560px) and 27 route/transaction/error states; 135 automated axe/image checks; no horizontal overflow, broken images or automated accessibility violations. |
+| Visual review | Mobile and desktop screenshots on the homepage, Shop, Offers, product, About, contact and transaction pages retained the established color palette, typography, layout and information hierarchy. |
+| Functional journeys | Navigation, filtering/search/sort, product variants and availability, repeated cart additions, quantity/stock bounds, cart persistence and recovery, pickup/delivery pricing, demo order and receipt, contact validation, FAQs and policy links passed. |
+| Interaction and accessibility | Normal/reduced-motion modes, touch-only emulation, keyboard focus, mobile disclosures, image zoom, delayed submissions, focus recovery and disabled pending controls passed. |
+| SEO | All 16 public pages have distinct metadata and internal links resolve. A local default demo and configured HTTPS-origin demo remain noindex; configured canonical/social URLs were verified. A separate indexable fixture produced 16 sitemap URLs, public canonical metadata and website/breadcrumb structured data while transaction and error pages remained noindex. No public indexing or deployment occurred. |
+
+### Controlled performance observations
+
+Fresh Chromium contexts; production server on localhost, normal motion, 390px/DPR 2 and 1440px/DPR 1. Across six routes at both widths, LCP was **88–280ms**, transfer was approximately **276–475 KiB**, CLS was **0** and no offsite requests were observed. These local observations were not Lighthouse scores.
+
+A separate mobile lab simulation (390px/DPR 2, 1.6 Mbps download, 0.75 Mbps upload, 150ms latency, 4× CPU slowdown) recorded:
+
+| Page | LCP | CLS | Network transfer |
+| --- | ---: | ---: | ---: |
+| Home | 1.48s | 0 | 341 KiB |
+| Shop | 2.58s | 0 | 254 KiB |
+| Full-face helmet | 0.85s | 0 | 261 KiB |
+| Offers | 2.46s | 0 | 235 KiB |
+
+The catalogue was the slowest of these individual simulation samples. No page overflow or external requests were detected in the simulated runs. Do not substitute these observations for hosted measurements, real mobile-network behavior, INP or field Core Web Vitals.
+
+### Known nonblocking observations and launch gates
+
+- The fresh dependency installation still emits peer-resolution warnings from the original ESLint 10 setup: several lint plugins shipped by `eslint-config-next` declare peer support through ESLint 9. Installation, lint and build passed. The tested lockfile was retained rather than changing toolchain versions solely to suppress these warnings. Review compatible plugin/toolchain versions during a planned dependency maintenance cycle.
+- The previously documented Next.js automatic stylesheet prefetch warning remains on Shop/Offers; browser regressions found no application errors. Deliberate 404 testing produces the expected missing-resource console message. Missing product pages can stream with HTTP 200 and noindex, as described above.
+- Actual Safari/iOS and Firefox testing, independent accessibility review, the chosen host's runtime/adapter behavior and hosted performance remain unverified. The automated findings are not formal accessibility conformance.
+- The site is a fictional shop. Cart and demo receipts use browser storage; customer details are not persisted by the demo action. No actual payment, order, stock mutation or enquiry delivery occurs. Before a merchant launch, implement the [Payload integration plan](payload-integration.md) and validate verified content, inventory, secure order processing, payments, privacy/policies and real contact channels.
+
+### Portfolio release procedure
+
+1. Review the final `dev` branch in the local site. Use `npm ci`, `npm run lint`, `npm test` and `npm run build` with a compatible Node.js runtime. Run `npm start` and `npm run test:smoke -- http://localhost:3000` in separate terminals.
+2. When a demo hosting provider is selected, build with the real HTTPS `SITE_URL` (origin only) and `SITE_INDEXABLE=false`. Use a server runtime/adapter supporting this installed Next.js version, Cache Components, image optimization and server actions. Do not use static export. Test that exact host before promoting a deployment branch.
+3. On the actual hosted URL, verify `noindex`, social metadata, image optimization, navigation and the full demo checkout/contact flows, using fictional details only. Use the production smoke test with that HTTPS URL. Check on a physical phone and supported additional browsers.
+4. Keep the footer and transaction demo disclosures, sample contact details and indexing restrictions. Link the published demo from the portfolio only after the hosted checks pass. Re-run the dependency audit for each release.
+
+No CMS was installed, no production hosting configuration was modified, and no deployment or branch promotion was performed in Chat 16.

@@ -85,7 +85,7 @@
 
 .imageFrame img {
   object-fit: contain;
-  transition: transform 180ms ease;
+  transition: transform var(--motion-standard) var(--motion-ease);
 }
 
 .imageFrame[data-zoomed="true"] img {
@@ -242,10 +242,16 @@
   font-weight: 600;
   cursor: pointer;
   overflow-wrap: anywhere;
+  transition: border-color var(--motion-fast) ease, color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
 }
 
 .variantOption small { font-size: 11px; font-weight: 500; color: #8b4d2b; }
-.variantOption:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.variantOption:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); background: #fffaf6; }
+@media (hover: hover) and (pointer: fine) {
+  .optionGroup:not(:disabled) .variantOption:hover,
+  .thumbnails button:hover { border-color: var(--accent); }
+}
 .variantOption:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 .optionGroup:disabled .variantOption { cursor: default; }
 
@@ -356,10 +362,6 @@
   .zoomButton { bottom: 10px; right: 10px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .imageFrame img { transition: none; }
-}
-
 .purchase { margin-top: 24px; }
 .purchaseRow { display: flex; align-items: flex-end; gap: 12px; }
 .quantityLabel { font-weight: 650; font-size: 13px; margin-bottom: 7px; }
@@ -387,6 +389,17 @@
 .purchaseStatus p { color: #376a47; font-weight: 600; }
 .purchaseStatus p[data-error="true"] { color: #8b4d2b; }
 .purchaseStatus p:not(:empty) { margin-top: 10px; }
+.purchaseMessage { display: inline-flex; align-items: baseline; gap: 6px; }
+.purchaseMessage svg { flex-shrink: 0; align-self: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .purchaseMessage svg { animation: successMark var(--motion-standard) var(--motion-ease) both; }
+}
+
+@keyframes successMark {
+  from { transform: scale(.8); opacity: .65; }
+  to { transform: scale(1); opacity: 1; }
+}
 .purchaseStatus a { color: var(--accent); font-weight: 650; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; }
 .purchaseStatus a:hover { text-decoration: underline; }
 

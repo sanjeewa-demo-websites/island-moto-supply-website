@@ -357,6 +357,10 @@
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .activeFilters button:hover { border-color: var(--accent); }
+}
+
 .activeFilters button span:first-child {
   overflow-wrap: anywhere;
 }
@@ -454,6 +458,17 @@
     width: 100%;
     margin-top: 16px;
   }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .filters[data-open="true"] {
+    animation: filterReveal var(--motion-standard) var(--motion-ease) both;
+  }
+}
+
+@keyframes filterReveal {
+  from { transform: translateY(-3px); }
+  to { transform: translateY(0); }
 }
 
 @media (max-width: 760px) {

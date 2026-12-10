@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useCart } from "./cart-provider";
 import { formatPrice, variantLabel } from "@/lib/catalogue/pricing";
@@ -48,6 +48,9 @@ export function Checkout({ store, deliveryPolicy }: Pick<StorefrontSettings, "st
   const [pending, setPending] = useState(false);
   const lock = useRef(false);
   const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (message) errorRef.current?.focus();
+  }, [message, errors]);
   const fee = deliveryFeeLkr(form.fulfilment, form.district, deliveryPolicy);
   const total = fee === null ? null : orderTotalLkr(totals.subtotalLkr, fee);
 
@@ -69,7 +72,6 @@ export function Checkout({ store, deliveryPolicy }: Pick<StorefrontSettings, "st
   function showError(text: string, fieldErrors: CheckoutErrors = {}) {
     setErrors(fieldErrors);
     setMessage(text);
-    requestAnimationFrame(() => errorRef.current?.focus());
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -205,7 +207,7 @@ export function Checkout({ store, deliveryPolicy }: Pick<StorefrontSettings, "st
             <div><dt>{form.fulfilment === "pickup" ? "Store pickup" : "Delivery"}</dt><dd>{fee === null ? "Select district" : fee === 0 ? "Free" : formatPrice(fee)}</dd></div>
             <div className={styles.grandTotal}><dt>Total</dt><dd>{total === null ? "Pending delivery" : formatPrice(total)}</dd></div>
           </dl>
-          <button type="submit" className={styles.primary} disabled={pending}>{pending ? "Validating order…" : "Place demo order"} <span aria-hidden="true">→</span></button>
+          <button type="submit" className={styles.primary} disabled={pending} aria-busy={pending}>{pending ? "Validating order…" : "Place demo order"} {pending ? <span className="pendingIndicator" aria-hidden="true" /> : <span aria-hidden="true">→</span>}</button>
           <p className={styles.note}>This is a demonstration only. No payment is collected.</p>
           <Link className={styles.policyLink} href="/delivery-returns">Delivery &amp; returns</Link>
         </aside>

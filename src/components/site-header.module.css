@@ -161,6 +161,8 @@
   height: 2px;
   border-radius: 1px;
   background: currentColor;
+  transition: transform var(--motion-standard) var(--motion-ease),
+    opacity var(--motion-fast) ease;
 }
 
 .menuIcon[data-open="true"] span:first-child {
@@ -213,6 +215,18 @@
     grid-template-columns: minmax(0, 1fr) auto;
     min-height: 76px;
   }
+}
+
+/* Only the opened menu content animates; hidden links leave the tab order at once. */
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .mobilePanel:not([hidden]) nav {
+    animation: menuReveal var(--motion-standard) var(--motion-ease) both;
+  }
+}
+
+@keyframes menuReveal {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(0); }
 }
 
 @media (max-width: 600px) {

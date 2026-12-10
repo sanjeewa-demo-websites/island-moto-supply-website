@@ -28,8 +28,11 @@
 .wide, .rateNote { grid-column: 1 / -1; }
 .rateNote { font-size: 13px; color: var(--muted); }
 .choices { display: grid; gap: 10px; }
-.choice { display: flex; align-items: center; gap: 12px; border: 1px solid #c7c7c2; border-radius: var(--radius); padding: 13px 14px; min-height: 70px; cursor: pointer; }
+.choice { display: flex; align-items: center; gap: 12px; border: 1px solid #c7c7c2; border-radius: var(--radius); padding: 13px 14px; min-height: 70px; cursor: pointer; transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease; }
 .choice:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #fffaf6; }
+@media (hover: hover) and (pointer: fine) {
+  .section:not(:disabled) .choice:hover { border-color: var(--accent); }
+}
 .choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 .choice input { accent-color: var(--accent); width: 19px; height: 19px; margin: 0; flex-shrink: 0; }
 .choice > span:nth-child(2) { flex: 1; min-width: 0; }
@@ -71,6 +74,13 @@
 .confirmation { max-width: 760px; margin: 25px auto 0; }
 .confirmationIntro { text-align: center; margin-bottom: 28px; }
 .successIcon { display: grid; width: 68px; height: 68px; place-items: center; border-radius: 50%; margin: 0 auto 17px; background: #e9f0e9; color: #376a47; }
+@media (prefers-reduced-motion: no-preference) {
+  .successIcon svg { animation: confirmationMark var(--motion-standard) var(--motion-ease) both; }
+}
+@keyframes confirmationMark {
+  from { transform: scale(.8); opacity: .65; }
+  to { transform: scale(1); opacity: 1; }
+}
 .confirmEyebrow { color: #376a47; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
 .confirmationIntro > p:not(.confirmEyebrow):not(.note):not(.reference) { max-width: 580px; margin: 14px auto; color: var(--muted); }
 .reference { font-size: 14px; margin-top: 17px; overflow-wrap: anywhere; }

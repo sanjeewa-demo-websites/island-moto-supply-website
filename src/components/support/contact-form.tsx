@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { submitDemoEnquiry } from "@/app/contact/actions";
 import { emptyEnquiry, enquiryLimits, enquiryTopics, validateEnquiry } from "@/lib/support";
@@ -24,6 +24,20 @@ export function ContactForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
+  const returningToForm = useRef(false);
+
+  // Focus after React commits the new panel, including delayed server responses.
+  useEffect(() => {
+    if (complete) successRef.current?.focus();
+    else if (returningToForm.current) {
+      returningToForm.current = false;
+      formRef.current?.focus();
+    }
+  }, [complete]);
+
+  useEffect(() => {
+    if (message) errorRef.current?.focus();
+  }, [message, errors]);
 
   function update(key: keyof EnquiryForm, value: string) {
     setValues((previous) => ({ ...previous, [key]: value }));
@@ -34,7 +48,6 @@ export function ContactForm() {
   function showErrors(nextErrors: EnquiryErrors, text: string) {
     setErrors(nextErrors);
     setMessage(text);
-    requestAnimationFrame(() => errorRef.current?.focus());
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -57,7 +70,6 @@ export function ContactForm() {
       }
       setValues(emptyEnquiry);
       setComplete(true);
-      requestAnimationFrame(() => successRef.current?.focus());
     } catch {
       showErrors({}, "The demo enquiry could not be validated. Please try again.");
     } finally {
@@ -72,7 +84,7 @@ export function ContactForm() {
         <div className={styles.successMark} aria-hidden="true">✓</div>
         <h2>Demo enquiry complete</h2>
         <p>Your sample enquiry passed validation. Nothing was sent to a store and your contact details have not been saved by this form.</p>
-        <div className={styles.buttons}><button type="button" className={styles.secondary} onClick={() => { setComplete(false); requestAnimationFrame(() => formRef.current?.focus()); }}>Start another enquiry</button></div>
+        <div className={styles.buttons}><button type="button" className={styles.secondary} onClick={() => { returningToForm.current = true; setComplete(false); }}>Start another enquiry</button></div>
       </div>
     </div>
   );
@@ -104,7 +116,7 @@ export function ContactForm() {
         })}
       </fieldset>
       <div className={styles.buttons}>
-        <button type="submit" className={styles.primary} disabled={pending}>{pending ? "Validating…" : "Submit demo enquiry"} <span aria-hidden="true">→</span></button>
+        <button type="submit" className={styles.primary} disabled={pending} aria-busy={pending}>{pending ? "Validating…" : "Submit demo enquiry"} {pending ? <span className="pendingIndicator" aria-hidden="true" /> : <span aria-hidden="true">→</span>}</button>
         <span className={styles.formHint}>Demo only · No message will be sent.</span>
       </div>
     </form>

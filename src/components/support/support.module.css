@@ -30,7 +30,10 @@
 .categoryLabel { padding: 14px; font-weight: 650; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 52px; }
 .categoryLabel { overflow-wrap: anywhere; min-width: 0; }
 .categoryLabel span { color: var(--accent); flex-shrink: 0; }
-.category:hover { border-color: var(--accent); }
+.category:focus-visible, .category:active { border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .category:hover { border-color: var(--accent); }
+}
 .category:focus-visible { outline-offset: -3px; }
 .demoNotice { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 6px 18px; padding: 13px 17px; border-left: 3px solid var(--accent); border-radius: 2px; background: var(--surface); font-size: 13px; line-height: 1.65; margin-bottom: 28px; }
 .demoNotice p { color: var(--muted); }
@@ -93,6 +96,18 @@
 .faqGroup summary:hover { color: var(--accent); }
 .answer { padding: 0 26px 17px 0; }
 .answer p + p { margin-top: 9px; }
+@media (prefers-reduced-motion: no-preference) {
+  .faqGroup details[open] .answer { animation: answerReveal var(--motion-standard) var(--motion-ease) both; }
+  .successMark { animation: enquiryMark var(--motion-standard) var(--motion-ease) both; }
+}
+@keyframes answerReveal {
+  from { transform: translateY(-3px); }
+  to { transform: translateY(0); }
+}
+@keyframes enquiryMark {
+  from { transform: scale(.9); }
+  to { transform: scale(1); }
+}
 @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .card:last-child:nth-child(odd) { grid-column: 1 / -1; } .categoryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .contactFields { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .page { padding-block: 16px 48px; } .heading { margin-bottom: 24px; } .heading p { font-size: 15px; } .split, .contactGrid, .policyGrid, .faqLayout { grid-template-columns: minmax(0, 1fr); gap: 24px; } .block, .supportActions { margin-top: 32px; } .topicNav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; } .topicNav h2 { width: 100%; } }
 @media (max-width: 480px) { .cards { grid-template-columns: minmax(0, 1fr); } .categoryGrid { gap: 10px; } .categoryLabel { padding: 10px; font-size: 13px; } .card { padding: 18px; } .rateTable th, .rateTable td { padding: 9px 6px; font-size: 12px; } .rateTable td:nth-child(2) { white-space: normal; } .supportActions .buttons, .contactForm .buttons { width: 100%; } .supportActions .buttons > *, .contactForm .buttons > * { flex: 1 1 auto; } }

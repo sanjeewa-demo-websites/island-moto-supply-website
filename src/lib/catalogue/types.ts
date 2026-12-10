@@ -1,3 +1,7 @@
+/** Public text limits shared by catalogue validation and browser receipts. */
+export const PRODUCT_NAME_LIMIT = 250;
+export const VARIANT_LABEL_LIMIT = 250;
+
 export interface Category {
   slug: string;
   name: string;

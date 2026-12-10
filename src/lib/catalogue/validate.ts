@@ -1,4 +1,6 @@
 import type { Category, Product, ProductImage, ProductVariant } from "./types";
+import { PRODUCT_NAME_LIMIT, VARIANT_LABEL_LIMIT } from "./types";
+import { variantLabel } from "./pricing";
 import type { CatalogueSnapshot, StorefrontSettings } from "../storefront-types";
 import { subcategorySlug } from "./shop-filters";
 import { districts } from "../checkout/checkout";
@@ -62,12 +64,15 @@ export function prepareCatalogue(snapshot: CatalogueSnapshot): CatalogueSnapshot
     const category = snapshot.categories.find((entry) => entry.slug === product.categorySlug);
     requireData(Boolean(category), `missing category for ${product.slug}`);
     requireData(!product.subcategory || Boolean(category?.subcategories.includes(product.subcategory)), `unknown subcategory for ${product.slug}`);
-    requireData(nonempty(product.name) && nonempty(product.description) && nonempty(product.brand), `product text: ${product.slug}`);
+    requireData(nonempty(product.name) && product.name.length <= PRODUCT_NAME_LIMIT && nonempty(product.description) && nonempty(product.brand), `product text: ${product.slug}`);
     requireData(product.images.length > 0 && product.variants.length > 0, `missing images or variants: ${product.slug}`);
     for (const image of product.images) validateImage(image, product.slug);
     for (const variant of product.variants) {
       requireData(nonempty(variant.sku) && variant.sku.length <= 150 && !skus.has(variant.sku), `duplicate or missing public SKU: ${variant.sku}`);
       skus.add(variant.sku);
+      requireData((variant.size === undefined || typeof variant.size === "string") &&
+        (variant.colour === undefined || typeof variant.colour === "string") &&
+        variantLabel(variant).length <= VARIANT_LABEL_LIMIT, `invalid variant label: ${variant.sku}`);
       requireData(money(variant.regularPriceLkr) && variant.regularPriceLkr > 0, `invalid regular price: ${variant.sku}`);
       requireData(variant.salePriceLkr === undefined || (money(variant.salePriceLkr) && variant.salePriceLkr < variant.regularPriceLkr), `invalid sale price: ${variant.sku}`);
       requireData(Number.isSafeInteger(variant.stockQuantity) && variant.stockQuantity >= 0, `invalid stock quantity: ${variant.sku}`);

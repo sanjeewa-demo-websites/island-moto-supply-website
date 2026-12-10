@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { cartItemKey } from "@/lib/cart/cart";
+import { CART_LINE_LIMIT_MESSAGE, cartItemKey } from "@/lib/cart/cart";
 import type { CartLine } from "@/lib/cart/cart";
 import { formatPrice, variantLabel } from "@/lib/catalogue/pricing";
 import { productHref } from "@/lib/catalogue/product-details";
@@ -80,7 +80,8 @@ export function ShoppingCart() {
         <Link href="/shop" className={styles.continue}><span aria-hidden="true">←</span> Continue shopping</Link>
       </div>
       {!persistent && <p className={styles.cartWarning} role="status">Browser storage is unavailable. Your cart is saved for this visit only.</p>}
-      {totals.hasIssues && <p className={styles.cartWarning} role="status">Some items need your attention. Update or remove them before checkout. Unavailable items are not included in the totals.</p>}
+      {totals.tooManyLines && <p className={styles.cartWarning} role="status">{CART_LINE_LIMIT_MESSAGE}</p>}
+      {totals.hasUnavailableItems && <p className={styles.cartWarning} role="status">Some items need your attention. Update or remove them before checkout. Unavailable items are not included in the totals.</p>}
       <div className={styles.grid}>
         <section aria-label="Cart items" className={styles.itemsPanel}>
           <div className={styles.tableHeader} aria-hidden="true"><span>Product</span><span>Quantity</span><span>Total</span></div>
@@ -99,7 +100,7 @@ export function ShoppingCart() {
           {totals.hasIssues
             ? <button type="button" className={styles.checkout} disabled>Proceed to checkout <span aria-hidden="true">→</span></button>
             : <Link href="/checkout" className={styles.checkout}>Proceed to checkout <span aria-hidden="true">→</span></Link>}
-          <p className={styles.note}>{totals.hasIssues ? "Resolve unavailable items before checkout." : "Demo checkout · No actual payment is taken."}</p>
+          <p className={styles.note}>{totals.hasIssues ? "Review your cart before checkout." : "Demo checkout · No actual payment is taken."}</p>
           <div className={styles.delivery}>
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h12v12H3zM15 9h4l2 3v5h-6M3 17h2m5 0h5"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/></svg>
             <div><strong>Islandwide delivery</strong><p>Store pickup also available.</p></div>

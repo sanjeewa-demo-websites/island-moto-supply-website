@@ -1,6 +1,6 @@
 import type { DeliveryPolicy } from "../storefront-types";
 import type { Product } from "../catalogue/types";
-import { cartItemKey, cartTotals, resolveCart, CART_MAX_QUANTITY } from "../cart/cart";
+import { cartItemKey, cartTotals, resolveCart, CART_MAX_QUANTITY, CART_MAX_LINES, CART_LINE_LIMIT_MESSAGE } from "../cart/cart";
 import type { CartItem } from "../cart/cart";
 import { variantLabel } from "../catalogue/pricing";
 
@@ -134,7 +134,7 @@ export type CheckoutResult =
   | { ok: false; message: string; errors?: CheckoutErrors };
 
 function validateItems(input: unknown): CartItem[] | null {
-  if (!Array.isArray(input) || input.length < 1 || input.length > 200) return null;
+  if (!Array.isArray(input) || input.length < 1 || input.length > CART_MAX_LINES) return null;
   const items: CartItem[] = [];
   const seen = new Set<string>();
   for (const value of input) {
@@ -156,6 +156,7 @@ export function createDemoReceipt(catalogue: Product[], input: unknown, identity
   const raw = input && typeof input === "object" ? input as Record<string, unknown> : {};
   const { form, errors } = validateCheckout(raw.form);
   if (Object.keys(errors).length) return { ok: false, message: "Please review your checkout details.", errors };
+  if (Array.isArray(raw.items) && raw.items.length > CART_MAX_LINES) return { ok: false, message: CART_LINE_LIMIT_MESSAGE };
   const items = validateItems(raw.items);
 
   if (!items) return { ok: false, message: "Your cart is empty or contains invalid quantities. Review the cart and try again." };

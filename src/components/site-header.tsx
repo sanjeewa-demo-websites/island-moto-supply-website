@@ -91,7 +91,7 @@ export function SiteHeader() {
           <Link
             className={`${styles.iconButton} ${styles.cartButton}`}
             href="/cart"
-            aria-label={`Shopping cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
+            aria-label={itemCount > 99 ? `Shopping cart, 99+ items (${itemCount} total)` : `Shopping cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
             onNavigate={() => closeMenu()}
           >
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">

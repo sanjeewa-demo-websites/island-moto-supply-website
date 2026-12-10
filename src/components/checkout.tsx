@@ -7,7 +7,7 @@ import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useCart } from "./cart-provider";
 import { formatPrice, variantLabel } from "@/lib/catalogue/pricing";
-import { cartItemKey, readCart, serializeCart } from "@/lib/cart/cart";
+import { CART_LINE_LIMIT_MESSAGE, cartItemKey, readCart, serializeCart } from "@/lib/cart/cart";
 import { getCartSnapshot } from "@/lib/cart/storage";
 import { deliveryFeeLkr, districts, emptyCheckout, fulfilments, orderTotalLkr, paymentOptions, payments, validateCheckout } from "@/lib/checkout/checkout";
 import type { CheckoutErrors, CheckoutForm, Fulfilment } from "@/lib/checkout/checkout";
@@ -18,16 +18,16 @@ import styles from "@/app/checkout/checkout.module.css";
 
 type TextKey = "name" | "phone" | "email" | "address" | "city" | "notes";
 
-function TextField({ field, label, form, errors, onChange, type = "text", autoComplete, placeholder, maxLength, optional, wide, multiline }: {
+function TextField({ field, label, form, errors, onChange, type = "text", placeholder, maxLength, optional, wide, multiline }: {
   field: TextKey; label: string; form: CheckoutForm; errors: CheckoutErrors;
   onChange: (field: keyof CheckoutForm, value: string) => void;
-  type?: string; autoComplete?: string; placeholder?: string;
+  type?: string; placeholder?: string;
   maxLength: number; optional?: boolean; wide?: boolean; multiline?: boolean;
 }) {
   const id = `checkout-${field}`;
   const attributes = {
     id, name: field, value: form[field], onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(field, event.target.value),
-    required: !optional, maxLength, autoComplete, placeholder,
+    required: !optional, maxLength, autoComplete: "off", placeholder,
     "aria-invalid": Boolean(errors[field]), "aria-describedby": errors[field] ? `${id}-error` : undefined,
   };
   return (
@@ -111,15 +111,15 @@ export function Checkout({ store, deliveryPolicy }: Pick<StorefrontSettings, "st
   if (!lines.length || totals.hasIssues) return (
     <div className={styles.empty}>
       <h2>{!lines.length ? "Your cart is empty" : "Your cart needs attention"}</h2>
-      <p>{!lines.length ? "Add some gear before starting checkout." : "Update unavailable items or quantities before proceeding."}</p>
+      <p>{!lines.length ? "Add some gear before starting checkout." : totals.tooManyLines ? CART_LINE_LIMIT_MESSAGE : "Update unavailable items or quantities before proceeding."}</p>
       <Link className={styles.primary} href={!lines.length ? "/shop" : "/cart"}>{!lines.length ? "Browse the shop" : "Return to cart"} <span aria-hidden="true">→</span></Link>
     </div>
   );
 
   return (
     <>
-      <div className={styles.demoNotice}><strong>Demo checkout</strong><p>Use sample contact details. No real order, payment or delivery will be arranged. Contact details are not retained.</p></div>
-      <form className={styles.grid} onSubmit={submit} noValidate>
+      <div className={styles.demoNotice}><strong>Demo checkout</strong><p>Use fictional sample contact details, not your own personal information. No real order, payment or delivery will be arranged. The demo does not store contact details.</p></div>
+      <form className={styles.grid} onSubmit={submit} noValidate autoComplete="off">
         <div className={styles.formColumn}>
           {message && <div className={styles.errorSummary} ref={errorRef} tabIndex={-1} role="alert">
             <strong>{message}</strong>
@@ -129,9 +129,9 @@ export function Checkout({ store, deliveryPolicy }: Pick<StorefrontSettings, "st
             <legend><span className={styles.number}>1</span> Contact details</legend>
             <p className={styles.sectionHint}>Required unless marked optional.</p>
             <div className={styles.fields}>
-              <TextField field="name" label="Full name" maxLength={100} autoComplete="name" placeholder="e.g. Demo Rider" form={form} errors={errors} onChange={update} wide />
-              <TextField field="phone" label="Phone number" type="tel" maxLength={30} autoComplete="tel" placeholder="077 123 4567" form={form} errors={errors} onChange={update} />
-              <TextField field="email" label="Email address" type="email" maxLength={150} autoComplete="email" placeholder="name@example.com" form={form} errors={errors} onChange={update} optional />
+              <TextField field="name" label="Full name" maxLength={100} placeholder="e.g. Demo Rider" form={form} errors={errors} onChange={update} wide />
+              <TextField field="phone" label="Phone number" type="tel" maxLength={30} placeholder="077 123 4567" form={form} errors={errors} onChange={update} />
+              <TextField field="email" label="Email address" type="email" maxLength={150} placeholder="name@example.com" form={form} errors={errors} onChange={update} optional />
             </div>
           </fieldset>
           <fieldset id="checkout-fulfilment" className={styles.section} disabled={pending}>
@@ -156,8 +156,8 @@ export function Checkout({ store, deliveryPolicy }: Pick<StorefrontSettings, "st
                 </select>
                 {errors.district && <p id="checkout-district-error" className={styles.fieldError}>{errors.district}</p>}
               </div>
-              <TextField field="city" label="Town / city" maxLength={100} autoComplete="address-level2" placeholder="e.g. Nugegoda" form={form} errors={errors} onChange={update} />
-              <TextField field="address" label="Street address" maxLength={250} autoComplete="street-address" placeholder="House number and street" form={form} errors={errors} onChange={update} wide multiline />
+              <TextField field="city" label="Town / city" maxLength={100} placeholder="e.g. Nugegoda" form={form} errors={errors} onChange={update} />
+              <TextField field="address" label="Street address" maxLength={250} placeholder="House number and street" form={form} errors={errors} onChange={update} wide multiline />
               <TextField field="notes" label="Delivery notes" maxLength={300} placeholder="Landmark or delivery instructions" form={form} errors={errors} onChange={update} wide optional />
               <p className={styles.rateNote}>Sample rates: {deliveryPolicy.localDistricts.join(" and ")} {formatPrice(deliveryPolicy.localFeeLkr)}; other districts {formatPrice(deliveryPolicy.otherFeeLkr)}.</p>
             </div> : <div className={styles.pickupInfo}>

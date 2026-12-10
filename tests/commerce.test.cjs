@@ -8,7 +8,7 @@ const { filterShopProducts, defaultShopFilters, readShopFilters, shopHref, subca
 const { availableQuantity, discountLabel, displayVariant, sellingPrice } = require("../.test-build/catalogue/pricing.js");
 const { categoryPreview, homeSelection, CATEGORY_PREVIEW_LIMIT, PRODUCT_PREVIEW_LIMIT, CATEGORY_BUTTON_LIMIT } = require("../.test-build/catalogue/home-selection.js");
 const { findProduct, selectedVariant, productHref } = require("../.test-build/catalogue/product-details.js");
-const { resolveCart, cartTotals, addCartItem, readCart, serializeCart, consumeCartItems } = require("../.test-build/cart/cart.js");
+const { resolveCart, cartTotals, addCartItem, readCart, serializeCart, consumeCartItems, removeCartItem, CART_MAX_LINES, CART_LINE_LIMIT_MESSAGE } = require("../.test-build/cart/cart.js");
 const { createDemoReceipt, emptyCheckout, deliveryFeeLkr, districts } = require("../.test-build/checkout/checkout.js");
 const { readReceipt } = require("../.test-build/checkout/receipt-storage.js");
 const { validateEnquiry } = require("../.test-build/support.js");
@@ -196,4 +196,73 @@ test("Non-Latin subcategories have distinct shareable URL filters", () => {
   const href = shopHref({ category: prepared.categories[0].slug, subcategory: subcategorySlug(subcategory) });
   const filters = readShopFilters(new URL(href, "https://example.com").searchParams, prepared.categories);
   assert.equal(filterShopProducts(prepared.products, prepared.categories, filters)[0].id, prepared.products[0].id);
+});
+
+test("Cart, server checkout and stored receipts agree on the maximum number of distinct options", () => {
+  const data = fresh();
+  const product = data.products[0];
+  product.variants = Array.from({ length: CART_MAX_LINES + 1 }, (_, i) => ({
+    ...product.variants[0], sku: `QA-${i}`, size: `Option ${i}`, availability: "in-stock",
+    stockQuantity: 10, regularPriceLkr: 1000, salePriceLkr: undefined,
+  }));
+  const prepared = prepareCatalogue(data).products;
+  const items = product.variants.map(v => ({ productId: product.id, sku: v.sku, quantity: 1 }));
+  const valid = items.slice(0, CART_MAX_LINES);
+  assert.deepEqual(addCartItem(prepared, valid.slice(0, -1), valid.at(-1)).items, valid);
+  const blocked = addCartItem(prepared, valid, items.at(-1));
+  assert.equal(blocked.error, CART_LINE_LIMIT_MESSAGE);
+  assert.deepEqual(blocked.items, valid);
+  const updated = addCartItem(prepared, valid, valid[0]);
+  assert.equal(updated.error, undefined);
+  assert.equal(updated.items[0].quantity, 2);
+  const recovered = readCart(serializeCart(items));
+  assert.deepEqual(recovered, items);
+  const totals = cartTotals(resolveCart(prepared, recovered));
+  assert.equal(totals.tooManyLines, true);
+  assert.equal(totals.hasUnavailableItems, false);
+  assert.equal(totals.hasIssues, true);
+  assert.equal(cartTotals(resolveCart(prepared, removeCartItem(recovered, items.at(-1)))).hasIssues, false);
+  const pickup = { ...form, fulfilment: "pickup", payment: "collection", district: "", city: "", address: "" };
+  const request = { form: pickup, items: valid, expectedTotalLkr: CART_MAX_LINES * 1000 };
+  const result = createDemoReceipt(prepared, request, identity, deliveryPolicy);
+  assert.ok(result.ok);
+  assert.deepEqual(readReceipt(JSON.stringify({ version: 1, receipt: result.receipt })), result.receipt);
+  assert.deepEqual(createDemoReceipt(prepared, { ...request, items }, identity, deliveryPolicy), { ok: false, message: CART_LINE_LIMIT_MESSAGE });
+});
+
+test("Maximum catalogue name and combined option label survive receipt recovery", () => {
+  const data = fresh();
+  const product = data.products[0];
+  product.name = "N".repeat(250);
+  product.variants[0].colour = "C".repeat(100);
+  product.variants[0].size = "S".repeat(147);
+  const prepared = prepareCatalogue(data).products;
+  const items = [{ productId: product.id, sku: product.variants[0].sku, quantity: 1 }];
+  const pickup = { ...form, fulfilment: "pickup", payment: "collection", district: "", city: "", address: "" };
+  const expectedTotalLkr = cartTotals(resolveCart(prepared, items)).subtotalLkr;
+  const result = createDemoReceipt(prepared, { form: pickup, items, expectedTotalLkr }, identity, deliveryPolicy);
+  assert.ok(result.ok);
+  assert.equal(result.receipt.items[0].name.length, 250);
+  assert.equal(result.receipt.items[0].option.length, 250);
+  assert.deepEqual(readReceipt(JSON.stringify({ version: 1, receipt: result.receipt })), result.receipt);
+  for (const mutate of [
+    d => d.products[0].name += "X",
+    d => d.products[0].variants[0].size += "X",
+    d => d.products[0].variants[0].size = 123,
+  ]) {
+    const bad = structuredClone(data);
+    mutate(bad);
+    assert.throws(() => prepareCatalogue(bad), /Invalid storefront data/);
+  }
+  for (const mutate of [
+    r => r.reference = "INVALID",
+    r => r.payment = "cash-on-delivery",
+    r => r.totalLkr += 1,
+    r => r.items[0].name += "X",
+    r => r.items[0].option += "X",
+  ]) {
+    const receipt = structuredClone(result.receipt);
+    mutate(receipt);
+    assert.equal(readReceipt(JSON.stringify({ version: 1, receipt })), null);
+  }
 });

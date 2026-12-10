@@ -1,5 +1,7 @@
 import { isDistrict, orderTotalLkr, paymentOptions } from "./checkout";
 import type { DemoReceipt, OrderLine } from "./checkout";
+import { CART_MAX_LINES, CART_MAX_QUANTITY } from "../cart/cart";
+import { PRODUCT_NAME_LIMIT, VARIANT_LABEL_LIMIT } from "../catalogue/types";
 
 const key = "island-moto-supply.demo-receipt.v1";
 let memory = "";
@@ -44,10 +46,10 @@ function isMoney(value: unknown): value is number {
 function validLine(value: unknown): value is OrderLine {
   if (!value || typeof value !== "object") return false;
   const line = value as Record<string, unknown>;
-  return typeof line.name === "string" && line.name.length > 0 && line.name.length <= 250 &&
+  return typeof line.name === "string" && line.name.length > 0 && line.name.length <= PRODUCT_NAME_LIMIT &&
     typeof line.sku === "string" && line.sku.length > 0 && line.sku.length <= 150 &&
-    typeof line.option === "string" && line.option.length <= 250 &&
-    typeof line.quantity === "number" && Number.isSafeInteger(line.quantity) && line.quantity > 0 && line.quantity <= 9999 &&
+    typeof line.option === "string" && line.option.length <= VARIANT_LABEL_LIMIT &&
+    typeof line.quantity === "number" && Number.isSafeInteger(line.quantity) && line.quantity > 0 && line.quantity <= CART_MAX_QUANTITY &&
     isMoney(line.lineTotalLkr);
 }
 
@@ -61,7 +63,7 @@ export function readReceipt(raw: string | null): DemoReceipt | null {
         typeof r.createdAt !== "string" || !Number.isFinite(Date.parse(r.createdAt)) ||
         (r.fulfilment !== "delivery" && r.fulfilment !== "pickup") ||
         typeof r.district !== "string" || !paymentOptions(r.fulfilment).includes(r.payment) ||
-        !Array.isArray(r.items) || r.items.length === 0 || r.items.length > 200 || !r.items.every(validLine) ||
+        !Array.isArray(r.items) || r.items.length === 0 || r.items.length > CART_MAX_LINES || !r.items.every(validLine) ||
         !isMoney(r.subtotalLkr) || !isMoney(r.savingsLkr) || !isMoney(r.deliveryLkr) || !isMoney(r.totalLkr) ||
         (r.fulfilment === "pickup" ? r.district !== "" || r.deliveryLkr !== 0 : !isDistrict(r.district)) ||
         r.subtotalLkr !== r.items.reduce((sum: number, line: OrderLine) => sum + Math.round(line.lineTotalLkr * 100), 0) / 100 ||

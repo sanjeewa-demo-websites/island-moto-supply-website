@@ -3,6 +3,8 @@ import { availableQuantity, sellingPrice } from "../catalogue/pricing";
 
 export const CART_STORAGE_KEY = "island-moto-supply.cart.v1";
 export const CART_MAX_QUANTITY = 9999;
+export const CART_MAX_LINES = 200;
+export const CART_LINE_LIMIT_MESSAGE = `Your cart can contain up to ${CART_MAX_LINES} different product options. Remove an option to continue.`;
 
 export interface CartItem {
   productId: string;
@@ -42,6 +44,7 @@ export function readCart(raw: string | null): CartItem[] {
     if (!parsed || typeof parsed !== "object" || !("version" in parsed) || parsed.version !== 1 ||
         !("items" in parsed) || !Array.isArray(parsed.items)) return [];
     const merged = new Map<string, CartItem>();
+    // Retain recoverable legacy lines rather than silently deleting them at the checkout cap.
     for (const value of parsed.items.slice(0, 1000)) {
       if (!value || typeof value.productId !== "string" || !value.productId || value.productId.length > 150 ||
           typeof value.sku !== "string" || !value.sku || value.sku.length > 150 || !isQuantity(value.quantity)) continue;
@@ -93,11 +96,15 @@ export function resolveCart(catalogue: Product[], items: CartItem[]): CartLine[]
 }
 
 export function cartTotals(lines: CartLine[]) {
+  const tooManyLines = lines.length > CART_MAX_LINES;
+  const hasUnavailableItems = lines.some((line) => Boolean(line.issue));
   return {
     itemCount: lines.reduce((sum, line) => sum + line.item.quantity, 0),
     subtotalLkr: lines.reduce((sum, line) => sum + Math.round(line.lineTotalLkr * 100), 0) / 100,
     savingsLkr: lines.reduce((sum, line) => sum + Math.round(line.savingsLkr * 100), 0) / 100,
-    hasIssues: lines.some((line) => Boolean(line.issue)),
+    tooManyLines,
+    hasUnavailableItems,
+    hasIssues: tooManyLines || hasUnavailableItems,
   };
 }
 
@@ -108,6 +115,7 @@ export function setCartQuantity(catalogue: Product[], items: CartItem[], item: C
   if (limit === 0) return { items, error: "This option is currently unavailable." };
   if (item.quantity > limit) return { items, error: `Only ${limit} available for this option.` };
   const exists = items.some((entry) => sameCartItem(entry, item));
+  if (!exists && items.length >= CART_MAX_LINES) return { items, error: CART_LINE_LIMIT_MESSAGE };
   return { items: exists ? items.map((entry) => sameCartItem(entry, item) ? item : entry) : [...items, item] };
 }
 

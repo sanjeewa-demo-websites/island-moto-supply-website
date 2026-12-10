@@ -120,6 +120,13 @@ export function Checkout({ store, deliveryPolicy }: Pick<StorefrontSettings, "st
     <>
       <div className={styles.demoNotice}><strong>Demo checkout</strong><p>Use fictional sample contact details, not your own personal information. No real order, payment or delivery will be arranged. The demo does not store contact details.</p></div>
       <form className={styles.grid} onSubmit={submit} noValidate autoComplete="off">
+        <div className={styles.summaryPreview}>
+          <div>
+            <span>{total === null ? "Subtotal (delivery not included)" : "Order total"}</span>
+            <strong>{formatPrice(total ?? totals.subtotalLkr)}</strong>
+          </div>
+          <a href="#checkout-order-summary">View order summary <span aria-hidden="true">↓</span></a>
+        </div>
         <div className={styles.formColumn}>
           {message && <div className={styles.errorSummary} ref={errorRef} tabIndex={-1} role="alert">
             <strong>{message}</strong>
@@ -181,7 +188,7 @@ export function Checkout({ store, deliveryPolicy }: Pick<StorefrontSettings, "st
           </fieldset>
         </div>
         <aside className={styles.summary} aria-labelledby="checkout-order-summary">
-          <div className={styles.summaryHeading}><h2 id="checkout-order-summary">Order summary</h2><Link href="/cart">Edit cart</Link></div>
+          <div className={styles.summaryHeading}><h2 id="checkout-order-summary" tabIndex={-1}>Order summary</h2><Link href="/cart">Edit cart</Link></div>
           <ul className={styles.items}>
             {lines.map((line) => {
               const photo = line.variant?.image ?? line.product?.images[0];

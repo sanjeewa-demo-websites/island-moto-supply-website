@@ -103,3 +103,7 @@
 .prose .helpLinks a:not(.primary):not(.secondary) { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding-block: 7px; border-top: 1px solid var(--border); font-size: 14px; text-decoration: none; }
 .prose .helpLinks a:not(.primary):not(.secondary):hover { text-decoration: underline; }
 @media (max-width: 760px) { .demoNotice { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 900px), (pointer: coarse) {
+  .formField :is(input, select, textarea) { font-size: 16px; }
+}

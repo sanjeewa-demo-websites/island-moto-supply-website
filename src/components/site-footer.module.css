@@ -96,5 +96,5 @@
 .fulfilment { overflow-wrap: anywhere; }
 .columns > div { min-width: 0; }
 @media (max-width: 480px) {
-  .columns li a { min-height: 40px; }
+  .columns li a { min-height: 44px; }
 }

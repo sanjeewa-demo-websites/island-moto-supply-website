@@ -76,9 +76,8 @@ export function ProductDetailView({ product, variant, category, store, pending =
 
   return (
     <>
-      <div className={styles.productGrid}>
-        <ProductGallery key={images[0]?.src ?? "no-image"} images={images} productName={product.name} />
-        <section className={styles.summary} aria-labelledby={`title-${product.id}`}>
+      <section className={styles.productGrid} aria-labelledby={`title-${product.id}`}>
+        <div className={styles.productIntro}>
           <p className={styles.eyebrow}>{category?.name ?? "Motorcycle gear"}{product.subcategory ? ` / ${product.subcategory}` : ""}</p>
           <h1 id={`title-${product.id}`}>{product.name}</h1>
           <div className={styles.priceBlock} aria-live="polite" aria-atomic="true">
@@ -93,6 +92,11 @@ export function ProductDetailView({ product, variant, category, store, pending =
               <span className={styles.sku}>SKU: {variant.sku}</span>
             </div>
           </div>
+        </div>
+
+        <ProductGallery key={images[0]?.src ?? "no-image"} images={images} productName={product.name} />
+
+        <div className={styles.summary}>
           <p className={styles.description}>{product.description}</p>
           {(product.variants.length > 1 || variant.colour || variant.size || product.brand !== "Unbranded") && (
             <div className={styles.options}>
@@ -143,8 +147,8 @@ export function ProductDetailView({ product, variant, category, store, pending =
             </Link>
             <Link className={styles.browseLink} href="/contact">Ask about this product <span aria-hidden="true">→</span></Link>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       <div className={styles.detailSections}>
         <section aria-labelledby={`specs-${product.id}`}>

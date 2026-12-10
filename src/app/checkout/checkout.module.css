@@ -8,6 +8,7 @@
 .demoNotice { border-left: 3px solid var(--accent); background: var(--surface); border-radius: var(--radius); padding: 13px 16px; margin-block: 24px 30px; font-size: 14px; }
 .demoNotice p { color: var(--muted); margin-top: 4px; }
 .grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(320px,1fr); align-items: start; gap: clamp(28px,4vw,56px); }
+.summaryPreview { display: none; }
 .formColumn { min-width: 0; display: grid; gap: 27px; }
 .section { border: 0; padding: 16px 0 23px; margin: 0; min-width: 0; border-bottom: 1px solid var(--border); }
 .section:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -85,6 +86,25 @@
 @media (max-width: 900px) {
   .grid { grid-template-columns: minmax(0,1fr); gap: 28px; }
   .summary { width: 100%; max-width: 580px; justify-self: end; }
+  .summaryPreview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .summaryPreview > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+  .summaryPreview > div > span { color: var(--muted); font-size: 13px; }
+  .summaryPreview strong { font-size: 20px; font-weight: 740; line-height: 1.25; }
+  .summaryPreview a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 650; color: var(--accent); }
+  .summaryPreview a:hover { text-decoration: underline; }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .field :is(input, select, textarea) { font-size: 16px; }
 }
 @media (max-width: 600px) {
   .page { padding-block: 16px 48px; }
@@ -107,3 +127,5 @@
 }
 
 .policyLink { display: flex; justify-content: center; align-items: center; min-height: 32px; margin-top: 3px; font-size: 13px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 900px) { .policyLink { min-height: 44px; } }

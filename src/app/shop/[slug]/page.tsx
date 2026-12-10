@@ -35,9 +35,12 @@ function ProductLoading() {
     <div className={`container ${styles.page}`}>
       <p className={styles.loadingLabel} role="status">Loading product…</p>
       <div className={styles.productGrid} aria-hidden="true">
-        <div className={styles.imageFrame} />
+        <div className={`${styles.productIntro} ${styles.loadingSummary}`}>
+          <span /><span /><span />
+        </div>
+        <div className={styles.gallery}><div className={styles.imageFrame} /></div>
         <div className={`${styles.summary} ${styles.loadingSummary}`}>
-          <span /><span /><span /><span />
+          <span /><span />
         </div>
       </div>
     </div>

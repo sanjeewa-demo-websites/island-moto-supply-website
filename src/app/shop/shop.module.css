@@ -6,6 +6,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
   font-size: 13px;
   color: var(--muted);
 }
@@ -44,10 +45,25 @@
 }
 
 .searchForm {
-  display: flex;
+  display: grid;
+  gap: 6px;
   max-width: 760px;
-  gap: 9px;
-  margin-bottom: 30px;
+  margin-bottom: 24px;
+}
+
+.searchLabel {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.searchRow { display: flex; gap: 9px; }
+.searchField { position: relative; flex: 1; min-width: 0; }
+.searchField svg {
+  position: absolute;
+  inset: 50% auto auto 12px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
 }
 
 .searchForm input,
@@ -66,8 +82,8 @@
 }
 
 .searchForm input {
-  flex: 1;
-  background: var(--surface);
+  padding-left: 39px;
+  background: var(--white);
   font-size: 15px;
 }
 
@@ -125,6 +141,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 19px;
+  background: var(--white);
 }
 
 .filterHeading {
@@ -182,7 +199,8 @@
 }
 
 .categoryOptions button {
-  min-height: 41px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 3px;
@@ -212,7 +230,7 @@
   font-weight: 600;
 }
 
-.categoryOptions + .selectLabel {
+.categoryOptions + .selectLabel, .selectLabel + .selectLabel {
   margin-top: 14px;
 }
 
@@ -358,6 +376,7 @@
 .empty {
   min-height: 280px;
   padding: 36px 20px;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   text-align: center;
@@ -378,7 +397,7 @@
   font-size: 15px;
 }
 
-.empty button {
+.empty :is(button, a) {
   margin-top: 5px;
 }
 
@@ -512,4 +531,10 @@
   border-color: var(--accent-hover);
   color: var(--accent-hover);
   text-decoration: underline;
+}
+
+.resultsHeading > div { min-width: 0; }
+@media (max-width: 760px) {
+  .searchRow { gap: 7px; }
+  .searchForm input { padding-left: 36px; }
 }

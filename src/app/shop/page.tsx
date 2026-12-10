@@ -18,7 +18,7 @@ export default async function ShopPage() {
         </nav>
         <div className={styles.intro}>
           <h1>Shop</h1>
-          <p>Gear for you and your bike. Find everything you need for your next ride.</p>
+          <p>Find the right gear for your ride. Browse categories, compare prices or search for something specific.</p>
         </div>
         <Suspense fallback={<p className={styles.loading} role="status">Loading products…</p>}>
           <ShopCatalogue categories={categories} products={products} />

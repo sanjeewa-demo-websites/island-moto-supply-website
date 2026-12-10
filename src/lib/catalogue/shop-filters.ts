@@ -40,7 +40,7 @@ export const defaultShopFilters: ShopFilters = {
 export const SHOP_PAGE_SIZE = 12;
 
 export function subcategorySlug(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return value.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
 function readPrice(value: string | null): number | null {

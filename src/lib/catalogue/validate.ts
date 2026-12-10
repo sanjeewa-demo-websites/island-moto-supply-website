@@ -1,5 +1,6 @@
 import type { Category, Product, ProductImage, ProductVariant } from "./types";
 import type { CatalogueSnapshot, StorefrontSettings } from "../storefront-types";
+import { subcategorySlug } from "./shop-filters";
 import { districts } from "../checkout/checkout";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -23,7 +24,7 @@ const publicVariant = (variant: ProductVariant): ProductVariant => ({
   ...(variant.image ? { image: publicImage(variant.image) } : {}),
 });
 const publicCategory = (category: Category): Category => ({
-  slug: category.slug, name: category.name, navigationLabel: category.navigationLabel,
+  slug: category.slug, name: category.name,
   description: category.description, subcategories: [...category.subcategories],
   image: publicImage(category.image),
 });
@@ -46,7 +47,9 @@ export function prepareCatalogue(snapshot: CatalogueSnapshot): CatalogueSnapshot
   for (const category of snapshot.categories) {
     requireData(slugPattern.test(category.slug) && !categorySlugs.has(category.slug), `duplicate or invalid category slug: ${category.slug}`);
     categorySlugs.add(category.slug);
-    requireData(nonempty(category.name) && nonempty(category.navigationLabel) && nonempty(category.description), `category text: ${category.slug}`);
+    requireData(nonempty(category.name) && nonempty(category.description), `category text: ${category.slug}`);
+    const subcategorySlugs = category.subcategories.map(subcategorySlug);
+    requireData(subcategorySlugs.every(nonempty) && new Set(subcategorySlugs).size === subcategorySlugs.length, `duplicate or empty subcategory slug: ${category.slug}`);
     validateImage(category.image, category.slug);
   }
   for (const product of snapshot.products) {

@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [{ categories, products }, { store }] = await Promise.all([getCatalogue(), getStorefrontSettings()]);
+  const [{ products }, { store }] = await Promise.all([getCatalogue(), getStorefrontSettings()]);
   return (
     <html lang="en-LK" data-scroll-behavior="smooth" className={dmSans.variable}>
       <body>
@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <CartProvider catalogue={products}>
           <SiteHeader />
           <main id="main-content" tabIndex={-1}>{children}</main>
-          <SiteFooter categories={categories} store={store} />
+          <SiteFooter store={store} />
         </CartProvider>
       </body>
     </html>

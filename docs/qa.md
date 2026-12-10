@@ -70,3 +70,12 @@ One desktop catalogue baseline load recorded layout shift (CLS) of 0.0916; after
 - Missing routes have recovery pages and noindex. A missing product may return HTTP 200 or 404 depending on whether the Cache Components shell has already streamed; this is covered by the smoke test and must be revisited with the chosen production data/cache architecture.
 
 This handoff validates a storefront **demo**, not a live retail system. No public deployment was performed as part of the audit.
+
+## Chat 12 category and catalogue scalability
+
+- Confirm the homepage and About category previews show no more than four cards; the featured and offer previews also show at most four cards each. Shop and Offers still provide the full catalogue (12 products per page). The header and footer use only stable links.
+- For a catalogue with more than six categories, select any category (including one beyond the preview) from the native category selector, select a subcategory, combine price/stock/search/sort, and check history and pagination. For six or fewer categories, the familiar category buttons remain.
+- Check empty categories, zero products, no active offers, very long names, unique normalized subcategories, ordinary and tiny discounts, stock overrides and archived/draft entries. When there are no products, the reserved static-param sample must render not-found, never a fake product.
+- Check the product detail contact link, stock badge, sale price, options, quantity, add-to-cart, contact enquiry and footer links. Existing demo checkout and contact remain non-persisting simulations.
+
+Chat 12 verification used an isolated 35-category / 38-product fixture (including an empty category, long labels, a Sinhala subcategory and a tiny discount), plus a completely empty catalogue. Both built and rendered successfully. The larger fixture exercised pagination and category selection at 320, 390, 820 and 1440px; long-name product/breadcrumb wrapping was checked at 320, 390, 760, 820 and 1440px. Fixture data was not included in the demo.

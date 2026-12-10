@@ -4,13 +4,13 @@ This is a design and implementation handoff, not an installed CMS. The storefron
 
 ## Existing integration boundary
 
-`src/lib/storefront.ts` implements the server-only `StorefrontRepository` contract with local seed data. `getCatalogue()` and `getStorefrontSettings()` validate and project the public fields before consumers receive them. The homepage, category links, catalogue, offers, product detail, sitemap, cart context, checkout action, support pages and shop information use these functions. The main header intentionally uses stable page routes, independent of merchant-defined categories. Pricing, filters, validation and cart operations are independent of the data source. No CMS SDK or credentials belong in client bundles.
+`src/lib/storefront.ts` implements the server-only `StorefrontRepository` contract with local seed data. `getCatalogue()` and `getStorefrontSettings()` validate and project the public fields before consumers receive them. The homepage, category links, catalogue, offers, product detail, sitemap, cart context, checkout action, support pages and shop information use these functions. The header and footer intentionally use stable page routes, independent of merchant-defined categories. Homepage and About previews show up to four categories in repository order; featured and offer previews show up to four published products each. Every category remains selectable on Shop/Offers; catalogues with more than six categories use a compact native select. Supply categories in merchant-chosen order. Unique normalized subcategory names are required within a category. The empty catalogue is supported, with a reserved not-found static-param sample for Cache Components. Pricing, filters, validation and cart operations are independent of the data source. No CMS SDK or credentials belong in client bundles.
 
 ## Proposed data model
 
 | Payload collection/global | Owner controls / essential fields |
 |---|---|
-| Categories | Name, navigation label, slug (unique), description, subcategories, media, order |
+| Categories | Name, slug (unique), description, subcategories, media, order |
 | Products | Stable public ID (unique), slug (unique), name, brand, category relationship, subcategory, description, images, specifications, compatibility, featured, draft/published/archived status |
 | Product variants (initially array within Product) | Globally unique stable SKU, size, colour, regular price LKR, optional sale price LKR, manual stock availability, stock quantity, image |
 | Media | File and alternative text; vetted storage and permitted image origin |

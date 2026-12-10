@@ -1,7 +1,6 @@
 export interface Category {
   slug: string;
   name: string;
-  navigationLabel: string;
   description: string;
   subcategories: string[];
   image: ProductImage;

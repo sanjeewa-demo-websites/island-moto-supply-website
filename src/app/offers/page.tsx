@@ -20,7 +20,7 @@ export default async function OffersPage() {
           <div>
             <p className={styles.offerEyebrow}>Current savings</p>
             <h1 id="offers-page-title">Special offers</h1>
-            <p>Save on selected motorcycle gear and accessories. Only products with an available discounted option are shown here.</p>
+            <p>Save on selected motorcycle gear and accessories, with discounts on available options.</p>
           </div>
           <Link href="/shop" className={styles.offerBrowse}>Browse all products <span aria-hidden="true">→</span></Link>
         </section>

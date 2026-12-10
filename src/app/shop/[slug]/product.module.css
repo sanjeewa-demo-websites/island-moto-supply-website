@@ -43,6 +43,9 @@
   display: inline-flex;
   align-items: center;
   min-height: 32px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .breadcrumb a:hover, .browseLink:hover, .sectionHeading a:hover {
@@ -53,6 +56,8 @@
 .breadcrumb [aria-current] {
   color: var(--ink);
   overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .productGrid {
@@ -373,3 +378,11 @@
 }
 
 .deliveryLink { display: inline-flex; align-items: center; min-height: 30px; margin-top: 2px; font-size: 13px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+
+.productLinks { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 12px; }
+.productLinks .browseLink { margin-top: 0; overflow-wrap: anywhere; }
+.productLinks .browseLink span { flex-shrink: 0; }
+.eyebrow, .description, .price, .optionDetails dd, .compatibility li { overflow-wrap: anywhere; }
+.optionDetails div { min-width: 0; flex-wrap: wrap; }
+.detailSections > section { min-width: 0; }
+.detailSections .deliveryLink { display: inline; }

@@ -4,8 +4,9 @@ const assert = require("node:assert/strict");
 const { products } = require("../.test-build/catalogue/products.js");
 const { categories } = require("../.test-build/catalogue/categories.js");
 const { prepareCatalogue, validateSettings } = require("../.test-build/catalogue/validate.js");
-const { filterShopProducts, defaultShopFilters } = require("../.test-build/catalogue/shop-filters.js");
-const { availableQuantity, displayVariant, sellingPrice } = require("../.test-build/catalogue/pricing.js");
+const { filterShopProducts, defaultShopFilters, readShopFilters, shopHref, subcategorySlug, SHOP_PAGE_SIZE } = require("../.test-build/catalogue/shop-filters.js");
+const { availableQuantity, discountLabel, displayVariant, sellingPrice } = require("../.test-build/catalogue/pricing.js");
+const { categoryPreview, homeSelection, CATEGORY_PREVIEW_LIMIT, PRODUCT_PREVIEW_LIMIT, CATEGORY_BUTTON_LIMIT } = require("../.test-build/catalogue/home-selection.js");
 const { findProduct, selectedVariant, productHref } = require("../.test-build/catalogue/product-details.js");
 const { resolveCart, cartTotals, addCartItem, readCart, serializeCart, consumeCartItems } = require("../.test-build/cart/cart.js");
 const { createDemoReceipt, emptyCheckout, deliveryFeeLkr, districts } = require("../.test-build/checkout/checkout.js");
@@ -45,6 +46,8 @@ test("Malformed published catalogue is rejected before reaching clients", () => 
     d => d.products[1].id = d.products[0].id,
     d => d.products[1].slug = d.products[0].slug,
     d => d.categories[1].slug = d.categories[0].slug,
+    d => d.categories[0].subcategories = ["Full face", "Full-face"],
+    d => d.categories[0].subcategories = ["!!!"],
     d => d.products[0].variants[1].sku = d.products[0].variants[0].sku,
     d => d.products[0].categorySlug = "missing",
     d => d.products[0].variants = [],
@@ -133,4 +136,64 @@ test("SEO fails closed, requires a real configured HTTPS origin, and excludes tr
   assert.equal(absoluteSiteUrl("/shop", config), "https://example.com/shop");
   assert.equal(absoluteSiteUrl("//unexpected.example", config), undefined);
   assert.ok(!publicPagePaths.some(p => p.startsWith("/checkout") || p === "/cart"));
+});
+
+test("Growing catalogue stays bounded on homepage and all categories remain browsable", () => {
+  const data = fresh();
+  const exampleCategory = { ...data.categories[0], subcategories: [] };
+  const exampleProduct = { ...data.products[0], subcategory: undefined, featured: true };
+  for (let i = 0; i < 30; i++) {
+    const slug = `extra-${i}`;
+    data.categories.push({ ...exampleCategory, slug, name: `Category ${i}` });
+    data.products.push({
+      ...exampleProduct, id: slug, slug, name: `Extra ${i}`, categorySlug: slug,
+      variants: [{ ...exampleProduct.variants[0], sku: `EXTRA-${i}`, availability: "in-stock", stockQuantity: 5, salePriceLkr: 100 }],
+    });
+  }
+  const large = prepareCatalogue(data);
+  assert.ok(large.categories.length > CATEGORY_BUTTON_LIMIT);
+  assert.equal(categoryPreview(large.categories).length, CATEGORY_PREVIEW_LIMIT);
+  assert.deepEqual(categoryPreview(large.categories).map(c => c.slug), categories.map(c => c.slug));
+  const preview = homeSelection(large.products);
+  assert.equal(preview.products.length, PRODUCT_PREVIEW_LIMIT);
+  assert.equal(preview.offers.length, PRODUCT_PREVIEW_LIMIT);
+  assert.equal(preview.productCount, 34);
+  assert.equal(preview.offerCount, 34);
+  assert.equal(homeSelection(large.products, undefined, true).productCount, 38);
+  assert.equal(homeSelection(large.products, "extra-29").products[0].slug, "extra-29");
+  const filters = readShopFilters(new URLSearchParams("category=extra-29"), large.categories);
+  assert.equal(shopHref(filters), "/shop?category=extra-29");
+  assert.equal(filterShopProducts(large.products, large.categories, filters)[0].slug, "extra-29");
+  const all = filterShopProducts(large.products, large.categories, defaultShopFilters);
+  assert.equal(all.length, 38);
+  assert.equal(all.slice(SHOP_PAGE_SIZE, SHOP_PAGE_SIZE * 2).length, 12);
+  const empty = prepareCatalogue({ categories: [], products: [] });
+  assert.deepEqual(categoryPreview(empty.categories), []);
+  assert.deepEqual(homeSelection(empty.products), { products: [], productCount: 0, offers: [], offerCount: 0 });
+});
+
+test("Offer preview excludes draft, archived and unavailable discounts, handles small savings", () => {
+  const available = { ...sale, featured: true };
+  const unavailable = { ...sale, featured: true, id: "unavailable", variants: sale.variants.map(v => ({ ...v, availability: "out-of-stock" })) };
+  const draft = { ...sale, id: "draft", status: "draft", featured: true };
+  const archived = { ...sale, id: "archived", status: "archived", featured: true };
+  const selection = homeSelection([available, unavailable, draft, archived]);
+  assert.deepEqual(selection.products.map(p => p.id), [available.id, unavailable.id]);
+  assert.deepEqual(selection.offers.map(p => p.id), [available.id]);
+  assert.equal(discountLabel(sale.variants[0]), "Save 12%");
+  assert.equal(discountLabel({ regularPriceLkr: 1000, salePriceLkr: 999 }), "On sale");
+  assert.equal(discountLabel({ regularPriceLkr: 1000 }), null);
+});
+
+test("Non-Latin subcategories have distinct shareable URL filters", () => {
+  const data = fresh();
+  const subcategory = "අමතර කොටස්";
+  data.categories[0].subcategories.push(subcategory, "හිස්වැසුම්");
+  data.products[0].subcategory = subcategory;
+  const prepared = prepareCatalogue(data);
+  assert.notEqual(subcategorySlug(subcategory), "");
+  assert.notEqual(subcategorySlug(subcategory), subcategorySlug("හිස්වැසුම්"));
+  const href = shopHref({ category: prepared.categories[0].slug, subcategory: subcategorySlug(subcategory) });
+  const filters = readShopFilters(new URL(href, "https://example.com").searchParams, prepared.categories);
+  assert.equal(filterShopProducts(prepared.products, prepared.categories, filters)[0].id, prepared.products[0].id);
 });

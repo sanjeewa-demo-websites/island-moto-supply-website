@@ -8,6 +8,13 @@ export function isDiscounted(variant: ProductVariant): boolean {
   );
 }
 
+/** Use the same sale badge on cards and product pages. */
+export function discountLabel(variant: ProductVariant): string | null {
+  if (!isDiscounted(variant)) return null;
+  const percent = Math.round((1 - sellingPrice(variant) / variant.regularPriceLkr) * 100);
+  return percent > 0 ? `Save ${percent}%` : "On sale";
+}
+
 export function sellingPrice(variant: ProductVariant): number {
   return isDiscounted(variant) ? variant.salePriceLkr! : variant.regularPriceLkr;
 }

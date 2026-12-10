@@ -117,6 +117,7 @@
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
 }
 
 .categoryTitle span {
@@ -133,6 +134,7 @@
   font-size: 14px;
   color: var(--muted);
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .subtitle,
@@ -196,4 +198,13 @@
   .categoryDescription {
     font-size: 13px;
   }
+}
+
+.empty a { color: var(--accent); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+
+.sectionHeading > div { min-width: 0; }
+.sectionHeading h2 { overflow-wrap: anywhere; }
+.sectionActions { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: flex-end; }
+@media (max-width: 600px) {
+  .sectionActions { justify-content: flex-start; }
 }

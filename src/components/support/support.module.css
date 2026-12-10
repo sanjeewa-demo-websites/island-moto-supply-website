@@ -2,7 +2,7 @@
 .breadcrumb { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; color: var(--muted); font-size: 13px; margin-bottom: 22px; }
 .breadcrumb a { display: inline-flex; align-items: center; min-height: 28px; }
 .breadcrumb a:hover { color: var(--accent); text-decoration: underline; }
-.heading { max-width: 790px; margin-bottom: 32px; }
+.heading { max-width: 790px; margin-bottom: 28px; }
 .heading h1 { font-size: clamp(34px, 4.1vw, 52px); line-height: 1.1; letter-spacing: -.045em; font-weight: 750; }
 .heading p { margin-top: 12px; color: var(--muted); font-size: 17px; line-height: 1.65; }
 .page h2 { font-size: clamp(22px, 2.25vw, 30px); line-height: 1.2; letter-spacing: -.03em; }
@@ -24,14 +24,15 @@
 .card h3 { margin-bottom: 8px; }
 .card .inlineLink { display: inline-flex; align-items: center; min-height: 40px; margin-top: 6px; }
 .categoryGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.category { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); }
+.category { min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); }
 .categoryPhoto { position: relative; aspect-ratio: 3 / 2; background: var(--surface); }
 .categoryPhoto img { object-fit: cover; }
 .categoryLabel { padding: 14px; font-weight: 650; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 52px; }
-.categoryLabel span { color: var(--accent); }
+.categoryLabel { overflow-wrap: anywhere; min-width: 0; }
+.categoryLabel span { color: var(--accent); flex-shrink: 0; }
 .category:hover { border-color: var(--accent); }
-.demoNotice { padding: 13px 17px; border-left: 3px solid var(--accent); border-radius: 2px; background: var(--surface); font-size: 13px; line-height: 1.65; margin-bottom: 28px; }
-.demoNotice strong { display: block; margin-bottom: 3px; }
+.category:focus-visible { outline-offset: -3px; }
+.demoNotice { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 6px 18px; padding: 13px 17px; border-left: 3px solid var(--accent); border-radius: 2px; background: var(--surface); font-size: 13px; line-height: 1.65; margin-bottom: 28px; }
 .demoNotice p { color: var(--muted); }
 .supportActions { margin-top: 46px; padding: clamp(22px, 3vw, 36px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px 40px; }
 .supportActions p { margin-top: 7px; }
@@ -95,3 +96,10 @@
 @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .card:last-child:nth-child(odd) { grid-column: 1 / -1; } .categoryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .contactFields { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .page { padding-block: 16px 48px; } .heading { margin-bottom: 24px; } .heading p { font-size: 15px; } .split, .contactGrid, .policyGrid, .faqLayout { grid-template-columns: minmax(0, 1fr); gap: 24px; } .block, .supportActions { margin-top: 32px; } .topicNav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; } .topicNav h2 { width: 100%; } }
 @media (max-width: 480px) { .cards { grid-template-columns: minmax(0, 1fr); } .categoryGrid { gap: 10px; } .categoryLabel { padding: 10px; font-size: 13px; } .card { padding: 18px; } .rateTable th, .rateTable td { padding: 9px 6px; font-size: 12px; } .rateTable td:nth-child(2) { white-space: normal; } .supportActions .buttons, .contactForm .buttons { width: 100%; } .supportActions .buttons > *, .contactForm .buttons > * { flex: 1 1 auto; } }
+
+.sectionHeading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; margin-bottom: 20px; }
+.sectionHeading .inlineLink { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; font-size: 14px; }
+.helpLinks { display: grid; gap: 2px; }
+.prose .helpLinks a:not(.primary):not(.secondary) { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding-block: 7px; border-top: 1px solid var(--border); font-size: 14px; text-decoration: none; }
+.prose .helpLinks a:not(.primary):not(.secondary):hover { text-decoration: underline; }
+@media (max-width: 760px) { .demoNotice { grid-template-columns: minmax(0, 1fr); } }

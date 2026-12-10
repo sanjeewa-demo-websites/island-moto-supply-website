@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { shopHref } from "@/lib/catalogue/shop-filters";
 import { Brand } from "./brand";
-import type { Category } from "@/lib/catalogue/types";
 import type { StoreDetails } from "@/lib/storefront-types";
 import styles from "./site-footer.module.css";
 
-export function SiteFooter({ categories, store }: { categories: Category[]; store: StoreDetails }) {
+export function SiteFooter({ store }: { store: StoreDetails }) {
   return (
     <footer className={styles.footer}>
       <div className="container">
@@ -13,21 +11,22 @@ export function SiteFooter({ categories, store }: { categories: Category[]; stor
           <div className={styles.brandColumn}>
             <Brand />
             <p>Motorcycle helmets, riding gear and accessories for everyday riders in Sri Lanka.</p>
-            <p>{store.location} · Sample store</p>
+            <p><Link className={styles.location} href="/visit-shop">{store.location} <span aria-hidden="true">→</span></Link></p>
+            <p className={styles.fulfilment}>{store.delivery} · {store.pickup}</p>
           </div>
           <div>
             <h2>Shop</h2>
             <ul>
-              {categories.map((category) => (
-                <li key={category.slug}><Link href={shopHref({ category: category.slug })}>{category.name}</Link></li>
-              ))}
+              <li><Link href="/shop">All products</Link></li>
+              <li><Link href="/#categories">Browse categories</Link></li>
+              <li><Link href="/#featured-products">Featured products</Link></li>
+              <li><Link href="/offers">Special offers</Link></li>
             </ul>
           </div>
           <div>
             <h2>Explore</h2>
             <ul>
-              <li><Link href="/#featured-products">Featured products</Link></li>
-              <li><Link href="/offers">Current offers</Link></li>
+              <li><Link href="/">Home</Link></li>
               <li><Link href="/about">About us</Link></li>
               <li><Link href="/visit-shop">Visit the shop</Link></li>
             </ul>

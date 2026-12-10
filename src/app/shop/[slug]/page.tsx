@@ -16,7 +16,10 @@ type ProductPageProps = PageProps<"/shop/[slug]">;
 
 export async function generateStaticParams() {
   const { products } = await getCatalogue();
-  return publishedProducts(products).map((product) => ({ slug: product.slug }));
+  const paths = publishedProducts(products).map((product) => ({ slug: product.slug }));
+  // Cache Components needs at least one sample path. This reserved slug cannot
+  // match a validated product and is handled by ProductContent's notFound().
+  return paths.length ? paths : [{ slug: "__empty-catalogue__" }];
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {

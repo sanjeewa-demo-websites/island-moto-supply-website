@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { formatPrice } from "@/lib/catalogue/pricing";
+import { CATEGORY_BUTTON_LIMIT } from "@/lib/catalogue/home-selection";
+import { canBeOrderedOnSale, formatPrice } from "@/lib/catalogue/pricing";
 import {
   filterShopProducts, readShopFilters, shopHref,
   shopSortOptions, SHOP_PAGE_SIZE, subcategorySlug,
@@ -27,10 +29,15 @@ function SearchForm({ id, initialQuery, onSearch }: { id: string; initialQuery: 
       event.preventDefault();
       onSearch(query.trim());
     }}>
-      <label className="srOnly" htmlFor={id}>Search the catalogue</label>
-      <input id={id} type="search" value={query} onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search products…" maxLength={100} />
-      <button type="submit" className={styles.primaryButton}>Search</button>
+      <label className={styles.searchLabel} htmlFor={id}>Search the catalogue</label>
+      <div className={styles.searchRow}>
+        <div className={styles.searchField}>
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+          <input id={id} type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+            placeholder="Product, brand or keyword…" maxLength={100} />
+        </div>
+        <button type="submit" className={styles.primaryButton}>Search</button>
+      </div>
     </form>
   );
 }
@@ -81,6 +88,8 @@ export function ShopCatalogue({ categories, products, mode = "shop" }: ShopCatal
   const category = categories.find((item) => item.slug === filters.category);
   const subcategory = category?.subcategories.find((item) => subcategorySlug(item) === filters.subcategory);
   const matched = filterShopProducts(products, categories, filters);
+  const catalogueHasProducts = products.some((product) => product.status === "published" && product.variants.length > 0);
+  const catalogueHasOffers = offersPage && products.some((product) => product.status === "published" && canBeOrderedOnSale(product));
   const pageCount = Math.max(1, Math.ceil(matched.length / SHOP_PAGE_SIZE));
   const page = Math.min(filters.page, pageCount);
   const visible = matched.slice((page - 1) * SHOP_PAGE_SIZE, page * SHOP_PAGE_SIZE);
@@ -103,17 +112,18 @@ export function ShopCatalogue({ categories, products, mode = "shop" }: ShopCatal
   }
 
   const activeFilters = [
-    ...(category ? [{ label: category.name, patch: { category: "", subcategory: "" } }] : []),
-    ...(subcategory ? [{ label: subcategory, patch: { subcategory: "" } }] : []),
-    ...(filters.q ? [{ label: `“${filters.q}”`, patch: { q: "" } }] : []),
+    ...(category ? [{ key: "category", label: category.name, patch: { category: "", subcategory: "" } }] : []),
+    ...(subcategory ? [{ key: "subcategory", label: subcategory, patch: { subcategory: "" } }] : []),
+    ...(filters.q ? [{ key: "query", label: `“${filters.q}”`, patch: { q: "" } }] : []),
     ...(filters.min !== null || filters.max !== null ? [{
+      key: "price",
       label: filters.min !== null && filters.max !== null
         ? `${formatPrice(filters.min)} – ${formatPrice(filters.max)}`
         : filters.min !== null ? `From ${formatPrice(filters.min)}` : `Up to ${formatPrice(filters.max!)}`,
       patch: { min: null, max: null },
     }] : []),
-    ...(filters.stock ? [{ label: filters.stock === "in-stock" ? "In stock" : "Out of stock", patch: { stock: "" as const } }] : []),
-    ...(!offersPage && filters.offers ? [{ label: "Offers only", patch: { offers: false } }] : []),
+    ...(filters.stock ? [{ key: "stock", label: filters.stock === "in-stock" ? "In stock" : "Out of stock", patch: { stock: "" as const } }] : []),
+    ...(!offersPage && filters.offers ? [{ key: "offers", label: "Offers only", patch: { offers: false } }] : []),
   ];
 
   function changePage(nextPage: number) {
@@ -141,17 +151,24 @@ export function ShopCatalogue({ categories, products, mode = "shop" }: ShopCatal
           </div>
           <fieldset className={styles.filterGroup}>
             <legend>Categories</legend>
-            <div className={styles.categoryOptions}>
+            {categories.length > CATEGORY_BUTTON_LIMIT ? (
+              <label className={styles.selectLabel}><span className="srOnly">Category</span>
+                <select value={filters.category} onChange={(event) => update({ category: event.target.value, subcategory: "" })}>
+                  <option value="">All categories</option>
+                  {categories.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+                </select>
+              </label>
+            ) : <div className={styles.categoryOptions}>
               <button type="button" aria-pressed={!category} onClick={() => update({ category: "", subcategory: "" })}>All categories</button>
               {categories.map((item) => (
                 <button key={item.slug} type="button" aria-pressed={category?.slug === item.slug}
                   onClick={() => update({ category: item.slug, subcategory: "" })}>{item.name}</button>
               ))}
-            </div>
-            {category && (
+            </div>}
+            {category && category.subcategories.length > 0 && (
               <label className={styles.selectLabel}>Subcategory
                 <select value={filters.subcategory} onChange={(event) => update({ subcategory: event.target.value })}>
-                  <option value="">All {category.name.toLowerCase()}</option>
+                  <option value="">All subcategories</option>
                   {category.subcategories.map((item) => <option key={item} value={subcategorySlug(item)}>{item}</option>)}
                 </select>
               </label>
@@ -199,7 +216,7 @@ export function ShopCatalogue({ categories, products, mode = "shop" }: ShopCatal
           {activeFilters.length > 0 && (
             <div className={styles.activeFilters} aria-label="Active filters">
               {activeFilters.map((filter) => (
-                <button key={filter.label} type="button" onClick={() => { update(filter.patch); resultsHeading.current?.focus({ preventScroll: true }); }}>
+                <button key={filter.key} type="button" onClick={() => { update(filter.patch); resultsHeading.current?.focus({ preventScroll: true }); }}>
                   <span>{filter.label}</span><span aria-hidden="true">×</span><span className="srOnly"> — remove filter</span>
                 </button>
               ))}
@@ -217,8 +234,14 @@ export function ShopCatalogue({ categories, products, mode = "shop" }: ShopCatal
           ) : (
             <div className={styles.empty}>
               <h3>{offersPage ? "No offers found" : "No products found"}</h3>
-              <p>{offersPage ? "Try another search or change the filters to browse available offers." : "Try another search or change the filters to find what you need."}</p>
-              <button type="button" className={styles.primaryButton} onClick={() => { reset(); resultsHeading.current?.focus({ preventScroll: true }); }}>Clear all filters</button>
+              <p>{!catalogueHasProducts ? "Our range is being updated. Check back soon." : offersPage && !catalogueHasOffers ? "There are no current offers. Check back soon or browse the full range." : offersPage ? "Try another search or change the filters to browse available offers." : "Try another search or change the filters to find what you need."}</p>
+              {activeFilters.length > 0 ? (
+                <button type="button" className={styles.primaryButton} onClick={() => { reset(); resultsHeading.current?.focus({ preventScroll: true }); }}>Clear all filters</button>
+              ) : offersPage ? (
+                <Link className={styles.primaryButton} href="/shop">Browse all products</Link>
+              ) : (
+                <Link className={styles.primaryButton} href="/contact">Contact us</Link>
+              )}
             </div>
           )}
           {pageCount > 1 && (

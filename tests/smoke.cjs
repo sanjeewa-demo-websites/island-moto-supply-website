@@ -41,12 +41,23 @@ function verifyHeader(html, path) {
   assert.doesNotMatch(header, /id="site-search"|aria-label="Search products"/, `${path}: global search should not be in the header`);
 }
 
+function verifyFooter(html, path) {
+  const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
+  assert(footer, `${path}: missing footer`);
+  const links = [...footer.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((match) => match[1]);
+  for (const href of ["/shop", "/#categories", "/#featured-products", "/offers", "/about", "/visit-shop", "/contact", "/delivery-returns", "/faq", "/cart"]) {
+    assert(links.includes(href), `${path}: missing stable footer link ${href}`);
+  }
+  assert(!links.some(href => href.includes("category=")), `${path}: category-dependent footer`);
+}
+
 async function main() {
   const titles = new Set();
   const publicRoutes = [...publicPagePaths, ...catalogue.products.map((product) => "/shop/" + product.slug)];
   for (const path of publicRoutes) {
     const html = await htmlPage(path);
     verifyHeader(html, path);
+    verifyFooter(html, path);
     assert.match(html, /<html\b[^>]*data-scroll-behavior="smooth"/, `${path}: missing smooth-scroll navigation setting`);
     const title = html.match(/<title>(.*?)<\/title>/s)?.[1];
     assert(title, `${path}: missing page title`);
@@ -56,7 +67,9 @@ async function main() {
     console.log("PAGE", path, "OK");
   }
   for (const path of ["/cart", "/checkout", "/checkout/confirmation"]) {
-    verifyHeader(await htmlPage(path), path);
+    const html = await htmlPage(path);
+    verifyHeader(html, path);
+    verifyFooter(html, path);
     console.log("TRANSACTION", path, "OK");
   }
   const missingPage = await htmlPage("/__storefront-smoke-missing__", [404], true);

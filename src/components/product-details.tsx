@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
-import { availableQuantity, formatPrice, isDiscounted, sellingPrice, variantLabel } from "@/lib/catalogue/pricing";
+import { availableQuantity, discountLabel, formatPrice, isDiscounted, sellingPrice, variantLabel } from "@/lib/catalogue/pricing";
 import { productHref, productImages, selectedVariant } from "@/lib/catalogue/product-details";
 import { shopHref } from "@/lib/catalogue/shop-filters";
 import type { Category, Product, ProductImage, ProductVariant } from "@/lib/catalogue/types";
@@ -45,7 +45,7 @@ function ProductGallery({ images, productName }: { images: ProductImage[]; produ
           ))}
         </div>
       )}
-      {image && <p className={styles.imageCaption}>{images.length > 1 ? `Image ${active + 1} of ${images.length} · ` : ""}Product photography for illustration.</p>}
+      {image && <p className={styles.imageCaption}>{images.length > 1 ? `Image ${active + 1} of ${images.length} · ` : ""}Illustrative product photography.</p>}
     </div>
   );
 }
@@ -66,6 +66,7 @@ export function ProductDetailView({ product, variant, category, store, pending =
   const optionId = useId();
   const price = sellingPrice(variant);
   const discounted = isDiscounted(variant);
+  const saleLabel = discountLabel(variant);
   const available = availableQuantity(variant) > 0;
   const singleColour = new Set(product.variants.map((option) => option.colour)).size === 1;
   const singleSize = new Set(product.variants.map((option) => option.size)).size === 1;
@@ -84,7 +85,7 @@ export function ProductDetailView({ product, variant, category, store, pending =
             <div className={styles.prices}>
               <strong className={styles.price}>{formatPrice(price)}</strong>
               {discounted && <s className={styles.oldPrice}>{formatPrice(variant.regularPriceLkr)}</s>}
-              {discounted && <span className={styles.saleBadge}>Save {Math.round((1 - price / variant.regularPriceLkr) * 100)}%</span>}
+              {saleLabel && <span className={styles.saleBadge}>{saleLabel}</span>}
             </div>
             {discounted && <p className={styles.savings}>You save {formatPrice(variant.regularPriceLkr - price)}</p>}
             <div className={styles.stockLine}>
@@ -136,9 +137,12 @@ export function ProductDetailView({ product, variant, category, store, pending =
               <p>{product.variants.some((option) => availableQuantity(option) > 0) ? "Choose another available option or explore similar products." : "Explore other products in the catalogue."}</p>
             </div>
           )}
-          <Link className={styles.browseLink} href={shopHref({ category: category?.slug })}>
-            <span aria-hidden="true">←</span> {category ? `Browse ${category.name.toLowerCase()}` : "Continue shopping"}
-          </Link>
+          <div className={styles.productLinks}>
+            <Link className={styles.browseLink} href={shopHref({ category: category?.slug })}>
+              <span aria-hidden="true">←</span> {category ? `Browse ${category.name.toLowerCase()}` : "Continue shopping"}
+            </Link>
+            <Link className={styles.browseLink} href="/contact">Ask about this product <span aria-hidden="true">→</span></Link>
+          </div>
         </section>
       </div>
 
@@ -164,7 +168,7 @@ export function ProductDetailView({ product, variant, category, store, pending =
           <section aria-labelledby={`product-info-${product.id}`}>
             <h2 id={`product-info-${product.id}`}>Product information</h2>
             <p className={styles.muted}>Compare the listed options and specifications to find the right gear for you and your bike.</p>
-            <p className={styles.muted}>Sample product details and availability are for this demo storefront.</p>
+            <p className={styles.muted}>Not sure which option is right for you? <Link className={styles.deliveryLink} href="/contact">Ask us a question</Link>.</p>
           </section>
         )}
       </div>
